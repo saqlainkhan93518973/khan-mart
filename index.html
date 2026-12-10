@@ -1,0 +1,555 @@
+
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KHAN MART - Store Management</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif;direction:rtl}
+header{background:#172c46;padding:16px;text-align:center;border-bottom:2px solid #20c997}
+header h2{color:#35d6a0;margin:5px}
+nav{display:flex;overflow-x:auto;gap:7px;padding:10px;background:#18283d;position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap;margin:0;background:#30445d}
+nav button.active{background:#16a779}
+main{max-width:750px;margin:auto;padding:12px}
+.page{display:none}
+.page.active{display:block}
+.card{background:#1d2b40;border-radius:13px;padding:15px;margin-bottom:13px}
+h3{color:#39d6a0;margin-top:4px}
+input,select{width:100%;padding:12px;margin:6px 0;background:#101827;color:white;border:1px solid #50647c;border-radius:8px;font-size:15px}
+button{border:0;padding:11px 14px;border-radius:8px;background:#16a779;color:white;font-size:14px;margin:4px;cursor:pointer}
+.danger{background:#c43d49}
+.blue{background:#287db8}
+.gray{background:#52647b}
+.item{background:#263a51;padding:13px;border-radius:10px;margin:9px 0}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.stat{background:#263a51;padding:15px;border-radius:10px;text-align:center}
+.stat strong{font-size:22px;color:#42d9a1;display:block}
+small{color:#b9c8d9}
+hr{border-color:#40546c}
+.hidden{display:none}
+#msg{color:#42d9a1}
+</style>
+</head>
+<body>
+
+<header>
+<h2>KHAN MART</h2>
+<div>KHAN AI STORE MANAGEMENT SYSTEM</div>
+<small>آپ کی دکان کا ڈیجیٹل منیجر</small>
+<p id="msg">خوش آمدید! KHAN AI تیار ہے۔</p>
+</header>
+
+<nav>
+<button class="active" onclick="tab('home',this)">ہوم</button>
+<button onclick="tab('rates',this)">ریٹ لسٹ</button>
+<button onclick="tab('customers',this)">کسٹمر</button>
+<button onclick="tab('sales',this)">فروخت</button>
+<button onclick="tab('expenses',this)">اخراجات</button>
+<button onclick="tab('reports',this)">رپورٹس</button>
+<button onclick="tab('backup',this)">بیک اپ</button>
+<button onclick="tab('ai',this)">KHAN AI</button>
+</nav>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="page active">
+<div class="card">
+<h3>🏪 دکان کا خلاصہ</h3>
+<div class="row">
+<div class="stat"><small>اشیاء</small><strong id="totalProducts">0</strong></div>
+<div class="stat"><small>کسٹمر</small><strong id="totalCustomers">0</strong></div>
+</div>
+<br>
+<div class="row">
+<div class="stat"><small>آج کی فروخت</small><strong id="todaySales">0</strong></div>
+<div class="stat"><small>آج کے اخراجات</small><strong id="todayExpenses">0</strong></div>
+</div>
+<br>
+<div class="stat"><small>کل کسٹمر بقایا</small><strong id="totalDue">0</strong></div>
+</div>
+<div class="card">
+<h3>⚡ فوری کام</h3>
+<button onclick="tab('rates')">نئی چیز شامل کریں</button>
+<button onclick="tab('customers')">نیا کسٹمر</button>
+<button onclick="tab('sales')">فروخت درج کریں</button>
+<button onclick="tab('expenses')">خرچہ درج کریں</button>
+</div>
+</section>
+
+<!-- RATES -->
+<section id="rates" class="page">
+<div class="card">
+<h3>📦 نئی چیز شامل کریں</h3>
+<input id="pname" placeholder="چیز کا نام">
+<input id="pbuy" type="number" min="0" placeholder="خریداری ریٹ">
+<input id="psell" type="number" min="0" placeholder="فروخت ریٹ">
+<input id="pstock" type="number" min="0" placeholder="موجودہ اسٹاک (مقدار)">
+<button onclick="addProduct()">محفوظ کریں</button>
+</div>
+<div class="card">
+<h3>🔎 ریٹ لسٹ تلاش کریں</h3>
+<input id="psearch" placeholder="چیز کا نام تلاش کریں" oninput="showProducts()">
+<div id="productList"></div>
+</div>
+</section>
+
+<!-- CUSTOMERS -->
+<section id="customers" class="page">
+<div class="card">
+<h3>👤 نیا کسٹمر</h3>
+<input id="cname" placeholder="کسٹمر کا نام">
+<input id="cphone" placeholder="موبائل نمبر">
+<input id="copening" type="number" min="0" placeholder="پہلا بقایا">
+<button onclick="addCustomer()">کسٹمر محفوظ کریں</button>
+</div>
+<div class="card">
+<h3>کسٹمر تلاش کریں</h3>
+<input id="csearch" placeholder="نام یا موبائل نمبر" oninput="showCustomers()">
+<div id="customerList"></div>
+</div>
+<div class="card">
+<h3>💰 کسٹمر کا کھاتہ</h3>
+<div id="ledger">کسٹمر منتخب کریں</div>
+</div>
+</section>
+
+<!-- SALES -->
+<section id="sales" class="page">
+<div class="card">
+<h3>🛒 نئی فروخت</h3>
+<select id="saleProduct"></select>
+<input id="saleQty" type="number" min="1" placeholder="مقدار">
+<select id="saleCustomer"></select>
+<small>کسٹمر منتخب نہ کریں تو نقد فروخت ہوگی۔</small>
+<button onclick="addSale()">فروخت محفوظ کریں</button>
+</div>
+<div class="card">
+<h3>فروخت کی تفصیل</h3>
+<div id="saleList"></div>
+</div>
+</section>
+
+<!-- EXPENSES -->
+<section id="expenses" class="page">
+<div class="card">
+<h3>💸 نیا خرچہ</h3>
+<input id="expenseName" placeholder="خرچے کی وجہ">
+<input id="expenseAmount" type="number" min="0" placeholder="رقم">
+<button onclick="addExpense()">خرچہ محفوظ کریں</button>
+</div>
+<div class="card">
+<h3>اخراجات کی لسٹ</h3>
+<div id="expenseList"></div>
+</div>
+</section>
+
+<!-- REPORTS -->
+<section id="reports" class="page">
+<div class="card">
+<h3>📊 کاروباری رپورٹ</h3>
+<div id="report"></div>
+</div>
+</section>
+
+<!-- BACKUP -->
+<section id="backup" class="page">
+<div class="card">
+<h3>💾 ڈیٹا بیک اپ</h3>
+<p>اپنی ریٹ لسٹ، کسٹمر، فروخت اور اخراجات کی ایک فائل محفوظ کریں۔</p>
+<button onclick="exportData()">Backup بنائیں</button>
+<hr>
+<h3>Backup واپس لائیں</h3>
+<input id="backupFile" type="file" accept=".json,application/json">
+<button onclick="importData()">Restore کریں</button>
+</div>
+</section>
+
+  
+<section id="ai" class="page">
+<div class="card">
+<h3>🧠 KHAN AI VOICE ASSISTANT</h3>
+<p id="voiceStatus">میں آپ کی بات سننے کے لیے تیار ہوں۔</p>
+
+<button class="full" onclick="voiceInput()">
+🎤 بول کر حکم دیں
+</button>
+
+<input id="aiText" placeholder="یا اپنا حکم لکھیں">
+
+<button class="full" onclick="aiCommand()">
+حکم چلائیں
+</button>
+
+<button class="blue full" onclick="stopVoice()">
+آواز بند کریں
+</button>
+
+<hr>
+<h3>KHAN AI کا جواب</h3>
+<p id="aiAnswer">السلام علیکم! میں KHAN AI ہوں۔</p>
+</div>
+</section>
+
+
+
+
+</main>
+
+<script>
+const get=(k,d)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(d));
+let products=get("khan_items",[]);
+let customers=get("khan_customers",[]);
+let sales=get("khan_sales",[]);
+let expenses=get("khan_expenses",[]);
+let selected=null;
+
+function store(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function say(t){
+ document.getElementById("msg").textContent=t;
+ if("speechSynthesis" in window){
+  speechSynthesis.cancel();
+  let m=new SpeechSynthesisUtterance(t);
+  m.lang="ur-PK";m.rate=.9;
+  speechSynthesis.speak(m);
+ }
+}
+function money(n){return Number(n||0).toLocaleString("en-PK")+" Rs"}
+
+function tab(id,btn){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ refresh();
+}
+
+// PRODUCTS
+function addProduct(){
+ let name=pname.value.trim(),buy=Number(pbuy.value),sell=Number(psell.value),stock=Number(pstock.value||0);
+ if(!name||pbuy.value===""||psell.value==="")return alert("تمام معلومات لکھیں");
+ if(buy<0||sell<0||stock<0)return alert("منفی رقم درست نہیں");
+ let i=products.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());
+ let p={name,buy,sell,stock:i>=0?Number(products[i].stock||0)+stock:stock};
+ if(i>=0){p.stock=stock===0?Number(products[i].stock||0):p.stock;products[i]=p}
+ else products.push(p);
+ store("khan_items",products);
+ pname.value=pbuy.value=psell.value=pstock.value="";
+ showProducts();refresh();say("چیز محفوظ ہوگئی");
+}
+function editProduct(i){
+ let p=products[i];
+ let name=prompt("چیز کا نام",p.name);if(name===null)return;
+ let buy=prompt("خریداری ریٹ",p.buy);if(buy===null)return;
+ let sell=prompt("فروخت ریٹ",p.sell);if(sell===null)return;
+ let stock=prompt("موجودہ اسٹاک",p.stock||0);if(stock===null)return;
+ if(!name.trim()||![buy,sell,stock].every(x=>x.trim()!==""&&Number.isFinite(Number(x))&&Number(x)>=0))return alert("درست معلومات لکھیں");
+ p.name=name.trim();p.buy=Number(buy);p.sell=Number(sell);p.stock=Number(stock);
+ store("khan_items",products);refresh();say("ریٹ تبدیل ہوگئے");
+}
+function deleteProduct(i){
+ if(confirm(products[i].name+" حذف کریں؟")){
+ products.splice(i,1);store("khan_items",products);refresh();
+ }
+}
+function showProducts(){
+ let q=(document.getElementById("psearch")?.value||"").toLowerCase();
+ let box=document.getElementById("productList");box.innerHTML="";
+ products.forEach((p,i)=>{
+ if(!p.name.toLowerCase().includes(q))return;
+ let d=document.createElement("div");d.className="item";
+ let t=document.createElement("b");t.textContent=p.name;
+ let info=document.createElement("p");
+ info.textContent="خرید: "+money(p.buy)+" | فروخت: "+money(p.sell)+" | اسٹاک: "+(p.stock??0);
+ let e=document.createElement("button");e.textContent="Edit";e.onclick=()=>editProduct(i);
+ let x=document.createElement("button");x.textContent="Delete";x.className="danger";x.onclick=()=>deleteProduct(i);
+ d.append(t,info,e,x);box.append(d);
+ });
+}
+
+// CUSTOMERS
+function addCustomer(){
+ let name=cname.value.trim(),phone=cphone.value.trim(),due=Number(copening.value||0);
+ if(!name)return alert("نام لکھیں");
+ if(!Number.isFinite(due)||due<0)return alert("درست بقایا لکھیں");
+ if(phone&&customers.some(c=>c.phone===phone))return alert("یہ نمبر پہلے موجود ہے");
+ customers.push({
+ id:Date.now()+"_"+Math.random(),name,phone,due,
+ history:due?[{type:"پہلا بقایا",amount:due,date:new Date().toLocaleString()}]:[]
+ });
+ store("khan_customers",customers);
+ cname.value=cphone.value=copening.value="";
+ refresh();say("کسٹمر محفوظ ہوگیا");
+}
+function showCustomers(){
+ let q=(document.getElementById("csearch")?.value||"").toLowerCase();
+ let box=document.getElementById("customerList");box.innerHTML="";
+ customers.forEach(c=>{
+ if(!c.name.toLowerCase().includes(q)&&!(c.phone||"").includes(q))return;
+ let d=document.createElement("div");d.className="item";
+ let t=document.createElement("b");t.textContent=c.name;
+ let p=document.createElement("p");p.textContent=(c.phone||"")+" | بقایا: "+money(c.due);
+ let b=document.createElement("button");b.textContent="کھاتہ کھولیں";b.onclick=()=>showLedger(c.id);
+ d.append(t,p,b);box.append(d);
+ });
+ if(!box.children.length)box.textContent="کسٹمر نہیں ملا";
+}
+function showLedger(id){
+ selected=id;
+ let c=customers.find(x=>x.id===id);if(!c)return;
+ let box=document.getElementById("ledger");box.innerHTML="";
+ let h=document.createElement("h3");h.textContent=c.name;
+ let due=document.createElement("h2");due.textContent="بقایا: "+money(c.due);
+ box.append(h,due);
+ let add=document.createElement("button");add.textContent="مزید ادھار";add.onclick=()=>changeDue(id,"add");
+ let rec=document.createElement("button");rec.textContent="رقم وصول";rec.className="blue";rec.onclick=()=>changeDue(id,"receive");
+ let edit=document.createElement("button");edit.textContent="نام / نمبر تبدیل";edit.onclick=()=>editCustomer(id);
+ let del=document.createElement("button");del.textContent="کھاتہ ختم";del.className="danger";del.onclick=()=>deleteCustomer(id);
+ box.append(add,rec,edit,del);
+ let title=document.createElement("h4");title.textContent="کھاتے کی تاریخ";box.append(title);
+ (c.history||[]).slice().reverse().forEach(x=>{
+ let p=document.createElement("p");p.textContent=x.type+" "+money(x.amount)+" — "+x.date;box.append(p);
+ });
+}
+function changeDue(id,type){
+ let c=customers.find(x=>x.id===id);
+ let v=prompt(type==="add"?"مزید ادھار کتنے روپے؟":"کتنے روپے وصول ہوئے؟");
+ if(v===null)return;
+ let n=Number(v);
+ if(!Number.isFinite(n)||n<=0)return alert("درست رقم لکھیں");
+ if(type==="receive"&&n>c.due)return alert("بقایا سے زیادہ وصولی نہیں ہوسکتی");
+ c.due=type==="add"?Number(c.due)+n:Number(c.due)-n;
+ c.history=c.history||[];
+ c.history.push({type:type==="add"?"مزید ادھار":"وصولی",amount:n,date:new Date().toLocaleString()});
+ store("khan_customers",customers);refresh();showLedger(id);say("کھاتہ اپڈیٹ ہوگیا");
+}
+function editCustomer(id){
+ let c=customers.find(x=>x.id===id);
+ let n=prompt("نام",c.name);if(n===null)return;
+ let p=prompt("موبائل نمبر",c.phone);if(p===null)return;
+ if(!n.trim())return alert("نام خالی نہیں ہوسکتا");
+ c.name=n.trim();c.phone=p.trim();
+ store("khan_customers",customers);refresh();showLedger(id);
+}
+function deleteCustomer(id){
+ let c=customers.find(x=>x.id===id);
+ if(c.due>0&&!confirm("اس کسٹمر کا بقایا "+money(c.due)+" ہے۔ پھر بھی حذف کریں؟"))return;
+ if(!confirm("پورا کسٹمر کھاتہ حذف ہوگا۔ یقین ہے؟"))return;
+ customers=customers.filter(x=>x.id!==id);
+ store("khan_customers",customers);
+ selected=null;document.getElementById("ledger").textContent="کسٹمر حذف ہوگیا";
+ refresh();
+}
+
+// SALES
+function fillSales(){
+ saleProduct.innerHTML="";
+ products.forEach((p,i)=>saleProduct.add(new Option(p.name+" — "+money(p.sell),i)));
+ saleCustomer.innerHTML="";
+ saleCustomer.add(new Option("نقد فروخت", ""));
+ customers.forEach(c=>saleCustomer.add(new Option(c.name,c.id)));
+}
+function addSale(){
+ let i=Number(saleProduct.value),p=products[i],qty=Number(saleQty.value);
+ if(!p||!Number.isInteger(qty)||qty<=0)return alert("چیز اور درست مقدار منتخب کریں");
+ if(Number(p.stock||0)<qty)return alert("اسٹاک میں اتنی مقدار موجود نہیں");
+ let total=Number(p.sell)*qty;
+ let cid=saleCustomer.value;
+ if(cid){
+  let c=customers.find(x=>x.id===cid);if(!c)return;
+  if(!confirm(c.name+" کے کھاتے میں "+money(total)+" ادھار شامل ہوگا؟"))return;
+  c.due=Number(c.due)+total;c.history=c.history||[];
+  c.history.push({type:"فروخت کا ادھار",amount:total,date:new Date().toLocaleString()});
+  store("khan_customers",customers);
+ }
+ p.stock=Number(p.stock||0)-qty;
+ store("khan_items",products);
+ sales.push({name:p.name,qty,total,date:new Date().toISOString(),customer:cid?"ادھار":"نقد"});
+ store("khan_sales",sales);
+ saleQty.value="";refresh();say("فروخت محفوظ ہوگئی");
+}
+function showSales(){
+ let box=document.getElementById("saleList");box.innerHTML="";
+ sales.slice().reverse().forEach(s=>{
+ let d=document.createElement("div");d.className="item";
+ d.textContent=s.name+" × "+s.qty+" = "+money(s.total)+" | "+s.customer+" | "+new Date(s.date).toLocaleDateString();
+ box.append(d);
+ });
+}
+
+// EXPENSES
+function addExpense(){
+ let name=expenseName.value.trim(),amount=Number(expenseAmount.value);
+ if(!name||expenseAmount.value===""||!Number.isFinite(amount)||amount<=0)return alert("درست خرچہ درج کریں");
+ expenses.push({name,amount,date:new Date().toISOString()});
+ store("khan_expenses",expenses);
+ expenseName.value=expenseAmount.value="";
+ refresh();say("خرچہ محفوظ ہوگیا");
+}
+function showExpenses(){
+ let box=document.getElementById("expenseList");box.innerHTML="";
+ expenses.slice().reverse().forEach((e,i)=>{
+ let d=document.createElement("div");d.className="item";
+ let p=document.createElement("p");p.textContent=e.name+" — "+money(e.amount)+" — "+new Date(e.date).toLocaleDateString();
+ let b=document.createElement("button");b.textContent="حذف";b.className="danger";
+ b.onclick=()=>{if(confirm("خرچہ حذف کریں؟")){expenses.splice(expenses.length-1-i,1);store("khan_expenses",expenses);refresh()}};
+ d.append(p,b);box.append(d);
+ });
+}
+
+// REPORTS
+function isToday(d){return new Date(d).toDateString()===new Date().toDateString()}
+function showReport(){
+ let st=sales.filter(s=>isToday(s.date)).reduce((a,b)=>a+Number(b.total),0);
+ let ex=expenses.filter(s=>isToday(s.date)).reduce((a,b)=>a+Number(b.amount),0);
+ let all=sales.reduce((a,b)=>a+Number(b.total),0);
+ let allEx=expenses.reduce((a,b)=>a+Number(b.amount),0);
+ let profit=sales.reduce((a,s)=>{
+ let p=products.find(x=>x.name===s.name);
+ return a+(Number(s.total)-Number(p?.buy||0)*Number(s.qty));
+ },0)-allEx;
+ document.getElementById("report").textContent=
+ "آج کی فروخت: "+money(st)+" | آج کے اخراجات: "+money(ex)+
+ " | کل فروخت: "+money(all)+" | کل اخراجات: "+money(allEx)+
+ " | تخمینی منافع: "+money(profit);
+}
+
+// BACKUP & RESTORE
+function exportData(){
+ let data={products,customers,sales,expenses,version:1};
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ let url=URL.createObjectURL(blob);
+ let a=document.createElement("a");a.href=url;
+ a.download="KHAN_STORE_BACKUP.json";a.click();
+ URL.revokeObjectURL(url);
+ say("بیک اپ فائل تیار ہوگئی");
+}
+function importData(){
+ let f=backupFile.files[0];if(!f)return alert("بیک اپ فائل منتخب کریں");
+ let reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ let d=JSON.parse(reader.result);
+ if(!Array.isArray(d.products)||!Array.isArray(d.customers))throw Error();
+ if(!confirm("موجودہ ڈیٹا بیک اپ سے تبدیل ہوگا۔ جاری رکھیں؟"))return;
+ products=d.products;customers=d.customers;
+ sales=Array.isArray(d.sales)?d.sales:[];
+ expenses=Array.isArray(d.expenses)?d.expenses:[];
+ store("khan_items",products);store("khan_customers",customers);
+ store("khan_sales",sales);store("khan_expenses",expenses);
+ refresh();alert("ڈیٹا واپس آگیا");
+ }catch(e){alert("غلط یا نامکمل بیک اپ فائل")}
+ };
+ reader.readAsText(f);
+}
+
+// BASIC AI SEARCH
+
+let recognition = null;
+
+function aiReply(text){
+ document.getElementById("aiAnswer").textContent=text;
+ document.getElementById("voiceStatus").textContent="جواب تیار ہے";
+
+ if("speechSynthesis" in window){
+  speechSynthesis.cancel();
+  let msg=new SpeechSynthesisUtterance(text);
+  msg.lang="ur-PK";
+  msg.rate=0.9;
+  msg.pitch=0.9;
+  speechSynthesis.speak(msg);
+ }
+}
+
+function aiCommand(){
+ let q=document.getElementById("aiText").value.trim().toLowerCase();
+
+ if(!q)return aiReply("براہ کرم اپنا حکم بتائیں");
+
+ let p=products.find(x=>q.includes(x.name.toLowerCase()));
+
+ if(p){
+  return aiReply(
+   p.name+" کا خریداری ریٹ "+p.buy+
+   " روپے اور فروخت ریٹ "+p.sell+" روپے ہے۔"
+  );
+ }
+
+ let c=customers.find(x=>q.includes(x.name.toLowerCase()));
+
+ if(c){
+  return aiReply(
+   c.name+" کا کل بقایا "+c.due+" روپے ہے۔"
+  );
+ }
+
+ if(q.includes("آج کی فروخت") || q.includes("today sales")){
+  let total=sales.filter(s=>isToday(s.date))
+   .reduce((a,s)=>a+Number(s.total),0);
+  return aiReply("آج کی کل فروخت "+total+" روپے ہے۔");
+ }
+
+ aiReply("معاف کیجیے، یہ چیز میری میموری میں نہیں ملی۔");
+}
+
+function voiceInput(){
+ const SR=window.SpeechRecognition ||
+          window.webkitSpeechRecognition;
+
+ if(!SR){
+  return aiReply("آپ کے براؤزر میں آواز سننے کی سہولت دستیاب نہیں۔");
+ }
+
+ if(recognition)recognition.abort();
+
+ recognition=new SR();
+ recognition.lang="ur-PK";
+ recognition.continuous=false;
+ recognition.interimResults=false;
+
+ recognition.onstart=()=>{
+  document.getElementById("voiceStatus").textContent="سن رہا ہوں...";
+ };
+
+ recognition.onresult=(event)=>{
+  let text=event.results[0][0].transcript;
+  document.getElementById("aiText").value=text;
+  aiCommand();
+ };
+
+ recognition.onerror=()=>{
+  document.getElementById("voiceStatus").textContent="آواز سمجھنے میں مسئلہ ہوا۔";
+ };
+
+ recognition.onend=()=>{
+  if(document.getElementById("voiceStatus").textContent==="سن رہا ہوں..."){
+   document.getElementById("voiceStatus").textContent="آواز مکمل ہوئی۔";
+  }
+ };
+
+ recognition.start();
+}
+
+function stopVoice(){
+ if(recognition)recognition.stop();
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+ document.getElementById("voiceStatus").textContent="آواز بند ہے۔";
+}
+
+
+function refresh(){
+ showProducts();showCustomers();fillSales();showSales();showExpenses();showReport();
+ document.getElementById("totalProducts").textContent=products.length;
+ document.getElementById("totalCustomers").textContent=customers.length;
+ document.getElementById("todaySales").textContent=money(sales.filter(s=>isToday(s.date)).reduce((a,s)=>a+Number(s.total),0));
+ document.getElementById("todayExpenses").textContent=money(expenses.filter(s=>isToday(s.date)).reduce((a,s)=>a+Number(s.amount),0));
+ document.getElementById("totalDue").textContent=money(customers.reduce((a,c)=>a+Number(c.due||0),0));
+}
+refresh();
+</script>
+</body>
+  </html>
+  
