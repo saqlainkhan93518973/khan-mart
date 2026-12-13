@@ -1,555 +1,1634 @@
-
 <!DOCTYPE html>
 <html lang="ur">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KHAN MART - Store Management</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KHAN MART MANAGEMENT SYSTEM</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif;direction:rtl}
-header{background:#172c46;padding:16px;text-align:center;border-bottom:2px solid #20c997}
-header h2{color:#35d6a0;margin:5px}
-nav{display:flex;overflow-x:auto;gap:7px;padding:10px;background:#18283d;position:sticky;top:0;z-index:5}
-nav button{white-space:nowrap;margin:0;background:#30445d}
-nav button.active{background:#16a779}
-main{max-width:750px;margin:auto;padding:12px}
+:root{
+  --bg:#0b1714;
+  --bg-soft:#12241f;
+  --card:#152b25;
+  --card-2:#1c3830;
+  --green:#109e6e;
+  --green-bright:#25d398;
+  --gold:#e5b84b;
+  --gold-soft:rgba(229,184,75,0.16);
+  --danger:#d64550;
+  --blue:#2575b8;
+  --text:#f3f8f6;
+  --muted:#a7c2b9;
+  --border:#294c42;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;padding:0;
+  background:var(--bg);color:var(--text);
+  font-family:"Noto Nastaliq Urdu","Segoe UI",Tahoma,Arial,sans-serif;
+  direction:rtl;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* SPLASH SCREEN */
+#splash{
+  position:fixed;inset:0;z-index:9999;
+  background:radial-gradient(circle at top,#184235 0%,#0c201a 65%,#071310 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:36px 20px 28px;
+  text-align:center;
+  transition:opacity .45s ease,visibility .45s ease;
+}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash-center{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  margin:auto;
+}
+.logo-frame{
+  width:154px;height:154px;border-radius:30px;
+  padding:6px;
+  background:linear-gradient(145deg,#f0c75e,#9e7319,#e5b84b);
+  box-shadow:0 14px 36px rgba(0,0,0,.55),0 0 25px rgba(229,184,75,.25);
+  display:flex;align-items:center;justify-content:center;
+  animation:pulseLogo 1.8s ease-in-out infinite;
+}
+@keyframes pulseLogo{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.04)}
+}
+.logo-frame svg,.logo-frame img{
+  width:100%;height:100%;object-fit:cover;border-radius:25px;display:block;
+}
+.splash-title{
+  margin:18px 0 4px;
+  font-size:23px;font-weight:700;color:var(--gold);
+}
+.splash-sub{
+  font-size:13px;color:var(--muted);margin-bottom:20px;
+}
+.loader-wrap{
+  width:220px;height:8px;background:#091713;
+  border-radius:99px;overflow:hidden;border:1px solid var(--border);
+}
+.loader-bar{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,var(--green),var(--gold));
+  border-radius:99px;
+  transition:width .25s ease;
+}
+.loader-text{
+  margin-top:8px;font-size:12px;color:#cfe3dc;
+}
+.creator-box{
+  border-top:1px solid rgba(229,184,75,.25);
+  padding-top:12px;width:100%;max-width:340px;
+}
+.creator-label{font-size:11px;color:var(--muted);display:block}
+.creator-name{
+  font-size:16px;font-weight:700;color:var(--gold);
+  letter-spacing:1.2px;direction:ltr;display:inline-block;margin-top:2px;
+}
+
+/* HEADER & NAV */
+header{
+  background:linear-gradient(180deg,#15332a 0%,#0f241e 100%);
+  padding:14px 12px;
+  text-align:center;
+  border-bottom:2px solid var(--gold);
+}
+.header-brand{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.mini-logo{
+  width:38px;height:38px;border-radius:10px;
+  border:1.5px solid var(--gold);overflow:hidden;flex-shrink:0;
+}
+.mini-logo svg,.mini-logo img{width:100%;height:100%;object-fit:cover;display:block}
+header h1{
+  margin:0;font-size:18px;color:var(--gold);line-height:1.4;
+}
+header .creator-line{
+  font-size:13px;font-weight:700;color:#f5d57e;
+  margin-top:4px;direction:ltr;
+}
+#statusBanner{
+  margin:8px auto 0;max-width:680px;
+  background:rgba(37,211,152,.12);border:1px solid rgba(37,211,152,.3);
+  color:#8ff0cc;font-size:12.5px;padding:6px 10px;border-radius:8px;
+}
+
+nav{
+  display:flex;overflow-x:auto;gap:6px;padding:9px 10px;
+  background:#0e1f1a;position:sticky;top:0;z-index:50;
+  border-bottom:1px solid var(--border);
+  scrollbar-width:none;
+}
+nav::-webkit-scrollbar{display:none}
+nav button{
+  white-space:nowrap;margin:0;padding:8px 13px;
+  background:var(--card-2);color:var(--text);
+  border:1px solid var(--border);border-radius:9px;font-size:13px;
+}
+nav button.active{
+  background:var(--green);border-color:var(--green-bright);
+  color:#fff;font-weight:700;
+}
+
+main{max-width:780px;margin:0 auto;padding:12px 12px 36px}
 .page{display:none}
-.page.active{display:block}
-.card{background:#1d2b40;border-radius:13px;padding:15px;margin-bottom:13px}
-h3{color:#39d6a0;margin-top:4px}
-input,select{width:100%;padding:12px;margin:6px 0;background:#101827;color:white;border:1px solid #50647c;border-radius:8px;font-size:15px}
-button{border:0;padding:11px 14px;border-radius:8px;background:#16a779;color:white;font-size:14px;margin:4px;cursor:pointer}
-.danger{background:#c43d49}
-.blue{background:#287db8}
-.gray{background:#52647b}
-.item{background:#263a51;padding:13px;border-radius:10px;margin:9px 0}
-.row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
-.stat{background:#263a51;padding:15px;border-radius:10px;text-align:center}
-.stat strong{font-size:22px;color:#42d9a1;display:block}
-small{color:#b9c8d9}
-hr{border-color:#40546c}
-.hidden{display:none}
-#msg{color:#42d9a1}
+.page.active{display:block;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:14px;margin-bottom:13px;
+  box-shadow:0 6px 18px rgba(0,0,0,.22);
+}
+.card.gold-border{
+  border-color:rgba(229,184,75,.6);
+}
+.card h3{
+  margin:0 0 10px;color:var(--green-bright);font-size:16px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card.gold-border h3{
+  color:var(--gold);
+}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+@media(max-width:440px){.grid-2{grid-template-columns:1fr}}
+
+.stat{
+  background:var(--card-2);border:1px solid var(--border);
+  border-radius:11px;padding:12px;text-align:center;
+}
+.stat small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.stat strong{display:block;font-size:17px;color:var(--green-bright);line-height:1.4}
+.stat.gold strong{color:var(--gold)}
+.stat.warn strong{color:#ff8a93}
+
+label{display:block;font-size:12.5px;color:var(--muted);margin-top:6px}
+input,select,textarea{
+  width:100%;padding:11px 12px;margin:4px 0 8px;
+  background:#0c1915;color:#fff;
+  border:1px solid var(--border);border-radius:9px;
+  font-size:14.5px;font-family:inherit;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--green-bright);
+}
+
+button{
+  border:0;padding:10px 13px;border-radius:9px;
+  background:var(--green);color:#fff;font-size:13.5px;
+  font-family:inherit;margin:3px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  transition:transform .1s ease,opacity .15s ease;
+}
+button:active{transform:scale(.97)}
+.btn-gold{background:#b88924;color:#fff}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-gray{background:#355249;color:#fff}
+.btn-wa{background:#128c7e;color:#fff;text-decoration:none}
+.btn-call{background:#1d6fa5;color:#fff;text-decoration:none}
+
+.item{
+  background:var(--card-2);border:1px solid var(--border);
+  border-radius:11px;padding:11px 12px;margin:8px 0;
+}
+.item-title{font-weight:700;font-size:15px;color:#fff}
+.item-meta{font-size:12.5px;color:var(--muted);margin:4px 0 8px;line-height:1.65}
+.badge{
+  display:inline-block;padding:2px 8px;border-radius:99px;
+  font-size:11px;font-weight:700;margin-right:6px;
+}
+.badge-ok{background:rgba(37,211,152,.16);color:#65ebb9}
+.badge-low{background:rgba(214,69,80,.22);color:#ff9ba2}
+.badge-cash{background:rgba(37,117,184,.25);color:#8ec8f8}
+.badge-credit{background:var(--gold-soft);color:var(--gold)}
+
+.list-row{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;padding:9px 11px;border-radius:9px;
+  background:#11221d;border:1px solid rgba(41,76,66,.6);
+  margin:6px 0;font-size:13px;
+}
+.hist-detail{font-weight:700;color:#fff}
+.hist-date{font-size:11.5px;color:var(--muted);direction:ltr;text-align:left;white-space:nowrap}
+.empty-msg{color:var(--muted);font-size:13px;padding:8px 2px}
+
+/* CUSTOM MODAL (SKETCHWARE SAFE POPUP) */
+#modalBackdrop{
+  position:fixed;inset:0;z-index:9000;
+  background:rgba(0,0,0,.72);
+  display:none;align-items:center;justify-content:center;
+  padding:16px;
+}
+#modalBackdrop.show{display:flex}
+.modal-box{
+  width:100%;max-width:440px;
+  background:var(--card);border:1.5px solid var(--gold);
+  border-radius:15px;padding:16px;
+  box-shadow:0 18px 40px rgba(0,0,0,.65);
+  max-height:88vh;overflow-y:auto;
+}
+.modal-title{
+  margin:0 0 10px;font-size:16px;color:var(--gold);
+}
+.modal-footer{
+  display:flex;justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap;
+}
+.footer-credit{
+  text-align:center;color:var(--muted);font-size:12px;
+  margin-top:18px;padding-top:10px;border-top:1px solid var(--border);
+}
+.footer-credit span{color:var(--gold);font-weight:700;direction:ltr;display:inline-block}
 </style>
 </head>
 <body>
 
+<!-- SPLASH SCREEN -->
+<div id="splash">
+  <div class="splash-center">
+    <div class="logo-frame" id="splashLogo"></div>
+    <div class="splash-title">KHAN MART</div>
+    <div class="splash-sub">KHAN MART MANAGEMENT SYSTEM</div>
+    <div class="loader-wrap">
+      <div class="loader-bar" id="loaderBar"></div>
+    </div>
+    <div class="loader-text" id="loaderText">سسٹم لوڈ ہو رہا ہے...</div>
+  </div>
+  <div class="creator-box">
+    <span class="creator-label">Creator</span>
+    <span class="creator-name">Creator by SaqlainKhan</span>
+  </div>
+</div>
+
+<!-- HEADER -->
 <header>
-<h2>KHAN MART</h2>
-<div>KHAN AI STORE MANAGEMENT SYSTEM</div>
-<small>آپ کی دکان کا ڈیجیٹل منیجر</small>
-<p id="msg">خوش آمدید! KHAN AI تیار ہے۔</p>
+  <div class="header-brand">
+    <div class="mini-logo" id="headerLogo"></div>
+    <h1>KHAN MART MANAGEMENT SYSTEM</h1>
+  </div>
+  <div class="creator-line">Creator by SaqlainKhan</div>
+  <div id="statusBanner">خوش آمدید! KHAN MART آف لائن تیار ہے۔</div>
 </header>
 
-<nav>
-<button class="active" onclick="tab('home',this)">ہوم</button>
-<button onclick="tab('rates',this)">ریٹ لسٹ</button>
-<button onclick="tab('customers',this)">کسٹمر</button>
-<button onclick="tab('sales',this)">فروخت</button>
-<button onclick="tab('expenses',this)">اخراجات</button>
-<button onclick="tab('reports',this)">رپورٹس</button>
-<button onclick="tab('backup',this)">بیک اپ</button>
-<button onclick="tab('ai',this)">KHAN AI</button>
+<!-- NAVIGATION -->
+<nav id="mainNav">
+  <button class="active" onclick="openTab('home', this)">🏠 ہوم</button>
+  <button onclick="openTab('rates', this)">📦 ریٹ و اسٹاک</button>
+  <button onclick="openTab('customers', this)">👥 کسٹمر کھاتہ</button>
+  <button onclick="openTab('sales', this)">🛒 فروخت</button>
+  <button onclick="openTab('expenses', this)">💸 اخراجات</button>
+  <button onclick="openTab('reports', this)">📊 رپورٹس</button>
+  <button onclick="openTab('backup', this)">💾 بیک اپ</button>
 </nav>
 
 <main>
 
-<!-- HOME -->
-<section id="home" class="page active">
-<div class="card">
-<h3>🏪 دکان کا خلاصہ</h3>
-<div class="row">
-<div class="stat"><small>اشیاء</small><strong id="totalProducts">0</strong></div>
-<div class="stat"><small>کسٹمر</small><strong id="totalCustomers">0</strong></div>
-</div>
-<br>
-<div class="row">
-<div class="stat"><small>آج کی فروخت</small><strong id="todaySales">0</strong></div>
-<div class="stat"><small>آج کے اخراجات</small><strong id="todayExpenses">0</strong></div>
-</div>
-<br>
-<div class="stat"><small>کل کسٹمر بقایا</small><strong id="totalDue">0</strong></div>
-</div>
-<div class="card">
-<h3>⚡ فوری کام</h3>
-<button onclick="tab('rates')">نئی چیز شامل کریں</button>
-<button onclick="tab('customers')">نیا کسٹمر</button>
-<button onclick="tab('sales')">فروخت درج کریں</button>
-<button onclick="tab('expenses')">خرچہ درج کریں</button>
-</div>
-</section>
+  <!-- HOME -->
+  <section id="home" class="page active">
+    <div class="card">
+      <h3>📊 آج اور کل کا خلاصہ</h3>
+      <div class="grid-2">
+        <div class="stat">
+          <small>آج کی فروخت</small>
+          <strong id="hTodaySales">0 Rs</strong>
+        </div>
+        <div class="stat warn">
+          <small>آج کے اخراجات</small>
+          <strong id="hTodayExpenses">0 Rs</strong>
+        </div>
+        <div class="stat gold">
+          <small>کل کسٹمر بقایا</small>
+          <strong id="hTotalDue">0 Rs</strong>
+        </div>
+        <div class="stat">
+          <small>آج کا تخمینی منافع</small>
+          <strong id="hTodayProfit">0 Rs</strong>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:9px">
+        <div class="stat">
+          <small>کل اشیاء</small>
+          <strong id="hTotalProducts">0</strong>
+        </div>
+        <div class="stat">
+          <small>کل کسٹمرز</small>
+          <strong id="hTotalCustomers">0</strong>
+        </div>
+      </div>
+    </div>
 
-<!-- RATES -->
-<section id="rates" class="page">
-<div class="card">
-<h3>📦 نئی چیز شامل کریں</h3>
-<input id="pname" placeholder="چیز کا نام">
-<input id="pbuy" type="number" min="0" placeholder="خریداری ریٹ">
-<input id="psell" type="number" min="0" placeholder="فروخت ریٹ">
-<input id="pstock" type="number" min="0" placeholder="موجودہ اسٹاک (مقدار)">
-<button onclick="addProduct()">محفوظ کریں</button>
-</div>
-<div class="card">
-<h3>🔎 ریٹ لسٹ تلاش کریں</h3>
-<input id="psearch" placeholder="چیز کا نام تلاش کریں" oninput="showProducts()">
-<div id="productList"></div>
-</div>
-</section>
+    <div class="card">
+      <h3>⚡ فوری بٹن</h3>
+      <button onclick="openTab('rates')">+ نئی چیز شامل کریں</button>
+      <button class="btn-blue" onclick="openTab('sales')">+ فروخت درج کریں</button>
+      <button class="btn-gold" onclick="openTab('customers')">+ نیا کسٹمر</button>
+      <button class="btn-danger" onclick="openTab('expenses')">+ خرچہ درج کریں</button>
+    </div>
 
-<!-- CUSTOMERS -->
-<section id="customers" class="page">
-<div class="card">
-<h3>👤 نیا کسٹمر</h3>
-<input id="cname" placeholder="کسٹمر کا نام">
-<input id="cphone" placeholder="موبائل نمبر">
-<input id="copening" type="number" min="0" placeholder="پہلا بقایا">
-<button onclick="addCustomer()">کسٹمر محفوظ کریں</button>
-</div>
-<div class="card">
-<h3>کسٹمر تلاش کریں</h3>
-<input id="csearch" placeholder="نام یا موبائل نمبر" oninput="showCustomers()">
-<div id="customerList"></div>
-</div>
-<div class="card">
-<h3>💰 کسٹمر کا کھاتہ</h3>
-<div id="ledger">کسٹمر منتخب کریں</div>
-</div>
-</section>
+    <div class="card">
+      <h3>⚠️ ختم ہونے والی اشیاء (Low Stock)</h3>
+      <div id="hLowStock"></div>
+    </div>
 
-<!-- SALES -->
-<section id="sales" class="page">
-<div class="card">
-<h3>🛒 نئی فروخت</h3>
-<select id="saleProduct"></select>
-<input id="saleQty" type="number" min="1" placeholder="مقدار">
-<select id="saleCustomer"></select>
-<small>کسٹمر منتخب نہ کریں تو نقد فروخت ہوگی۔</small>
-<button onclick="addSale()">فروخت محفوظ کریں</button>
-</div>
-<div class="card">
-<h3>فروخت کی تفصیل</h3>
-<div id="saleList"></div>
-</div>
-</section>
+    <div class="card">
+      <h3>🛒 آج فروخت ہونے والی چیزیں</h3>
+      <div id="hTodaySoldItems"></div>
+    </div>
 
-<!-- EXPENSES -->
-<section id="expenses" class="page">
-<div class="card">
-<h3>💸 نیا خرچہ</h3>
-<input id="expenseName" placeholder="خرچے کی وجہ">
-<input id="expenseAmount" type="number" min="0" placeholder="رقم">
-<button onclick="addExpense()">خرچہ محفوظ کریں</button>
-</div>
-<div class="card">
-<h3>اخراجات کی لسٹ</h3>
-<div id="expenseList"></div>
-</div>
-</section>
+    <div class="card">
+      <h3>💸 آج کے اخراجات کی تفصیل</h3>
+      <div id="hTodayExpenseList"></div>
+    </div>
+  </section>
 
-<!-- REPORTS -->
-<section id="reports" class="page">
-<div class="card">
-<h3>📊 کاروباری رپورٹ</h3>
-<div id="report"></div>
-</div>
-</section>
+  <!-- RATES & STOCK (TWO SEPARATE BOXES) -->
+  <section id="rates" class="page">
 
-<!-- BACKUP -->
-<section id="backup" class="page">
-<div class="card">
-<h3>💾 ڈیٹا بیک اپ</h3>
-<p>اپنی ریٹ لسٹ، کسٹمر، فروخت اور اخراجات کی ایک فائل محفوظ کریں۔</p>
-<button onclick="exportData()">Backup بنائیں</button>
-<hr>
-<h3>Backup واپس لائیں</h3>
-<input id="backupFile" type="file" accept=".json,application/json">
-<button onclick="importData()">Restore کریں</button>
-</div>
-</section>
+    <!-- BOX 1: KG / ADAD / LITER -->
+    <div class="card">
+      <h3>⚖️ باکس 1: KG / عدد / لیٹر (الگ ریٹ و اسٹاک)</h3>
+      <label>چیز کا نام</label>
+      <input id="r_name" placeholder="مثلاً: چینی (کلو)، انڈے (عدد)، دودھ (لیٹر)">
 
-  
-<section id="ai" class="page">
-<div class="card">
-<h3>🧠 KHAN AI VOICE ASSISTANT</h3>
-<p id="voiceStatus">میں آپ کی بات سننے کے لیے تیار ہوں۔</p>
+      <div class="grid-2">
+        <div>
+          <label>یونٹ منتخب کریں</label>
+          <select id="r_unit">
+            <option value="KG">KG (کلو گرام)</option>
+            <option value="عدد">عدد (Piece)</option>
+            <option value="لیٹر">لیٹر (Liter)</option>
+          </select>
+        </div>
+        <div>
+          <label>کم اسٹاک الرٹ حد</label>
+          <input id="r_alert" type="number" step="any" min="0" value="5" placeholder="5">
+        </div>
+      </div>
 
-<button class="full" onclick="voiceInput()">
-🎤 بول کر حکم دیں
-</button>
+      <div class="grid-2">
+        <div>
+          <label>فی KG / عدد خریداری ریٹ</label>
+          <input id="r_buy" type="number" step="any" min="0" placeholder="0">
+        </div>
+        <div>
+          <label>فی KG / عدد فروخت ریٹ</label>
+          <input id="r_sell" type="number" step="any" min="0" placeholder="0">
+        </div>
+      </div>
 
-<input id="aiText" placeholder="یا اپنا حکم لکھیں">
+      <label>موجودہ اسٹاک (پوائنٹ میں بھی لکھ سکتے ہیں جیسے 2.5 KG)</label>
+      <input id="r_stock" type="number" step="any" min="0" placeholder="مثلاً 10 یا 2.5">
 
-<button class="full" onclick="aiCommand()">
-حکم چلائیں
-</button>
+      <button onclick="addRetailProduct()">💾 KG / عدد محفوظ کریں</button>
+    </div>
 
-<button class="blue full" onclick="stopVoice()">
-آواز بند کریں
-</button>
+    <!-- BOX 2: BORI / PACKET / DOZEN -->
+    <div class="card gold-border">
+      <h3>🛍️ باکس 2: بوری / پیکٹ / درجن (الگ ریٹ و اسٹاک)</h3>
+      <label>چیز کا نام</label>
+      <input id="b_name" placeholder="مثلاً: آٹا بوری، چینی بوری، صابن پیکٹ">
 
-<hr>
-<h3>KHAN AI کا جواب</h3>
-<p id="aiAnswer">السلام علیکم! میں KHAN AI ہوں۔</p>
-</div>
-</section>
+      <div class="grid-2">
+        <div>
+          <label>یونٹ منتخب کریں</label>
+          <select id="b_unit">
+            <option value="بوری">بوری (Bag)</option>
+            <option value="پیکٹ">پیکٹ (Packet)</option>
+            <option value="درجن">درجن (Dozen)</option>
+          </select>
+        </div>
+        <div>
+          <label>کم اسٹاک الرٹ حد</label>
+          <input id="b_alert" type="number" step="any" min="0" value="2" placeholder="2">
+        </div>
+      </div>
 
+      <div class="grid-2">
+        <div>
+          <label>فی بوری / پیکٹ خریداری ریٹ</label>
+          <input id="b_buy" type="number" step="any" min="0" placeholder="0">
+        </div>
+        <div>
+          <label>فی بوری / پیکٹ فروخت ریٹ</label>
+          <input id="b_sell" type="number" step="any" min="0" placeholder="0">
+        </div>
+      </div>
 
+      <label>موجودہ اسٹاک (کتنی بوری / پیکٹ / درجن ہیں)</label>
+      <input id="b_stock" type="number" step="any" min="0" placeholder="مثلاً 15">
 
+      <button class="btn-gold" onclick="addBulkProduct()">💾 بوری / پیکٹ محفوظ کریں</button>
+    </div>
 
+    <!-- SEPARATE LISTS -->
+    <div class="card">
+      <h3>🔎 ریٹ اور اسٹاک تلاش کریں</h3>
+      <input id="psearch" placeholder="چیز کا نام تلاش کریں..." oninput="renderProducts()">
+    </div>
+
+    <div class="card">
+      <h3>⚖️ KG / عدد / لیٹر والی اشیاء کی لسٹ</h3>
+      <div id="retailProductList"></div>
+    </div>
+
+    <div class="card gold-border">
+      <h3>🛍️ بوری / پیکٹ / درجن والی اشیاء کی لسٹ</h3>
+      <div id="bulkProductList"></div>
+    </div>
+
+  </section>
+
+  <!-- CUSTOMERS -->
+  <section id="customers" class="page">
+    <div class="card">
+      <h3>👤 نیا کسٹمر شامل کریں</h3>
+      <label>کسٹمر کا نام</label>
+      <input id="cname" placeholder="کسٹمر کا نام">
+      <label>موبائل / واٹس ایپ نمبر</label>
+      <input id="cphone" type="tel" placeholder="مثلاً 03001234567">
+      <label>پہلا بقایا (اگر ہے)</label>
+      <input id="copening" type="number" step="any" min="0" placeholder="0">
+      <button onclick="addCustomer()">💾 کسٹمر محفوظ کریں</button>
+    </div>
+
+    <div class="card">
+      <h3>🔍 کسٹمر تلاش کریں</h3>
+      <input id="csearch" placeholder="نام یا فون نمبر سے تلاش کریں..." oninput="renderCustomers()">
+      <div id="customerList"></div>
+    </div>
+
+    <div class="card" id="ledgerCard">
+      <h3>📒 کسٹمر کا کھاتہ</h3>
+      <div id="ledgerBox" class="empty-msg">کھاتہ دیکھنے کے لیے کسی کسٹمر پر "کھاتہ" دبائیں۔</div>
+    </div>
+  </section>
+
+  <!-- SALES -->
+  <section id="sales" class="page">
+    <div class="card">
+      <h3>🛒 نئی فروخت درج کریں</h3>
+      <label>چیز منتخب کریں (KG / عدد یا بوری / پیکٹ)</label>
+      <select id="saleProduct" onchange="updateSalePreview()"></select>
+
+      <div class="grid-2">
+        <div>
+          <label>مقدار (پوائنٹ میں بھی ممکن ہے جیسے 0.5)</label>
+          <input id="saleQty" type="number" step="any" min="0.01" placeholder="مثلاً 1 یا 0.5" oninput="updateSalePreview()">
+        </div>
+        <div>
+          <label>ادائیگی کی قسم</label>
+          <select id="saleCustomer" onchange="updateSalePreview()"></select>
+        </div>
+      </div>
+
+      <div class="stat" style="margin:8px 0 10px;text-align:right">
+        <small>کل بل رقم</small>
+        <strong id="salePreviewTotal">0 Rs</strong>
+      </div>
+
+      <button onclick="addSale()">✅ فروخت محفوظ کریں</button>
+    </div>
+
+    <div class="card">
+      <h3>📜 فروخت کا ریکارڈ</h3>
+      <div id="saleList"></div>
+    </div>
+  </section>
+
+  <!-- EXPENSES -->
+  <section id="expenses" class="page">
+    <div class="card">
+      <h3>💸 نیا خرچہ درج کریں</h3>
+      <label>خرچے کی تفصیل / وجہ</label>
+      <input id="expenseName" placeholder="مثلاً بجلی کا بل، کرایہ، شاپر، چائے">
+      <label>خرچے کی رقم</label>
+      <input id="expenseAmount" type="number" step="any" min="0.01" placeholder="0">
+      <button onclick="addExpense()">💾 خرچہ محفوظ کریں</button>
+    </div>
+
+    <div class="card">
+      <h3>📋 اخراجات کی لسٹ</h3>
+      <div id="expenseList"></div>
+    </div>
+  </section>
+
+  <!-- REPORTS -->
+  <section id="reports" class="page">
+    <div class="card">
+      <h3>📊 مکمل کاروباری رپورٹ</h3>
+      <div id="reportBox"></div>
+    </div>
+  </section>
+
+  <!-- BACKUP -->
+  <section id="backup" class="page">
+    <div class="card">
+      <h3>💾 ڈیٹا بیک اپ اور ریسٹور</h3>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7">
+        اپنا تمام ڈیٹا (اشیاء، اسٹاک، کسٹمرز، کھاتہ، فروخت اور اخراجات) محفوظ فائل میں ایکسپورٹ کریں یا پرانی بیک اپ فائل واپس لوڈ کریں۔
+      </p>
+      <button class="btn-gold" onclick="exportBackup()">⬇️ بیک اپ ڈاؤن لوڈ کریں</button>
+      <button class="btn-blue" onclick="copyBackupText()">📋 بیک اپ ٹیکسٹ کاپی کریں</button>
+      <hr style="border-color:var(--border);margin:14px 0">
+      <label>بیک اپ فائل منتخب کریں (.json)</label>
+      <input id="backupFile" type="file" accept=".json,application/json,text/plain,*/*">
+      <button onclick="importBackupFile()">⬆️ فائل سے ڈیٹا واپس لائیں</button>
+      <button class="btn-gray" onclick="openRestoreTextModal()">📝 ٹیکسٹ سے ڈیٹا واپس لائیں</button>
+    </div>
+  </section>
+
+  <div class="footer-credit">
+    KHAN MART MANAGEMENT SYSTEM • <span>Creator by SaqlainKhan</span>
+  </div>
 </main>
 
+<!-- CUSTOM MODAL POPUP -->
+<div id="modalBackdrop">
+  <div class="modal-box">
+    <h4 class="modal-title" id="modalTitle"></h4>
+    <div id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
 <script>
-const get=(k,d)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(d));
-let products=get("khan_items",[]);
-let customers=get("khan_customers",[]);
-let sales=get("khan_sales",[]);
-let expenses=get("khan_expenses",[]);
-let selected=null;
-
-function store(k,v){localStorage.setItem(k,JSON.stringify(v))}
-function say(t){
- document.getElementById("msg").textContent=t;
- if("speechSynthesis" in window){
-  speechSynthesis.cancel();
-  let m=new SpeechSynthesisUtterance(t);
-  m.lang="ur-PK";m.rate=.9;
-  speechSynthesis.speak(m);
- }
-}
-function money(n){return Number(n||0).toLocaleString("en-PK")+" Rs"}
-
-function tab(id,btn){
- document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
- if(btn)btn.classList.add("active");
- refresh();
+/* ROYAL LOGO (100% OFFLINE) */
+function royalLogoSVG(){
+  return `
+  <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+    <rect x="12" y="12" width="376" height="376" rx="68" fill="#0f4d3a" stroke="#e5b84b" stroke-width="8"/>
+    <rect x="26" y="26" width="348" height="348" rx="56" fill="none" stroke="#e5b84b" stroke-width="2.5" opacity="0.75"/>
+    <path d="M44 82 Q44 44 82 44 M52 92 Q58 58 92 52" fill="none" stroke="#e5b84b" stroke-width="4" stroke-linecap="round"/>
+    <path d="M356 82 Q356 44 318 44 M348 92 Q342 58 308 52" fill="none" stroke="#e5b84b" stroke-width="4" stroke-linecap="round"/>
+    <path d="M44 318 Q44 356 82 356 M52 308 Q58 342 92 348" fill="none" stroke="#e5b84b" stroke-width="4" stroke-linecap="round"/>
+    <path d="M356 318 Q356 356 318 356 M348 308 Q342 342 308 348" fill="none" stroke="#e5b84b" stroke-width="4" stroke-linecap="round"/>
+    <path d="M162 96 L172 66 L192 84 L200 58 L208 84 L228 66 L238 96 Z" fill="#e5b84b"/>
+    <path d="M126 265 L126 170 Q126 105 200 105 Q274 105 274 170 L274 265" fill="none" stroke="#e5b84b" stroke-width="7" stroke-linecap="round"/>
+    <path d="M152 178 L172 178 L184 226 L236 226 L248 188 L177 188" fill="none" stroke="#e5b84b" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M196 178 L196 156 Q196 146 206 146 L216 146 Q226 146 226 156 L226 178" fill="none" stroke="#e5b84b" stroke-width="5.5"/>
+    <circle cx="192" cy="240" r="7" fill="#e5b84b"/>
+    <circle cx="228" cy="240" r="7" fill="#e5b84b"/>
+    <line x1="120" y1="265" x2="280" y2="265" stroke="#e5b84b" stroke-width="6" stroke-linecap="round"/>
+    <text x="200" y="316" text-anchor="middle" fill="#e5b84b" font-family="Georgia, serif" font-size="44" font-weight="bold" letter-spacing="4">KHAN</text>
+    <text x="200" y="346" text-anchor="middle" fill="#f3d586" font-family="Georgia, serif" font-size="20" letter-spacing="7">MART</text>
+  </svg>`;
 }
 
-// PRODUCTS
-function addProduct(){
- let name=pname.value.trim(),buy=Number(pbuy.value),sell=Number(psell.value),stock=Number(pstock.value||0);
- if(!name||pbuy.value===""||psell.value==="")return alert("تمام معلومات لکھیں");
- if(buy<0||sell<0||stock<0)return alert("منفی رقم درست نہیں");
- let i=products.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());
- let p={name,buy,sell,stock:i>=0?Number(products[i].stock||0)+stock:stock};
- if(i>=0){p.stock=stock===0?Number(products[i].stock||0):p.stock;products[i]=p}
- else products.push(p);
- store("khan_items",products);
- pname.value=pbuy.value=psell.value=pstock.value="";
- showProducts();refresh();say("چیز محفوظ ہوگئی");
-}
-function editProduct(i){
- let p=products[i];
- let name=prompt("چیز کا نام",p.name);if(name===null)return;
- let buy=prompt("خریداری ریٹ",p.buy);if(buy===null)return;
- let sell=prompt("فروخت ریٹ",p.sell);if(sell===null)return;
- let stock=prompt("موجودہ اسٹاک",p.stock||0);if(stock===null)return;
- if(!name.trim()||![buy,sell,stock].every(x=>x.trim()!==""&&Number.isFinite(Number(x))&&Number(x)>=0))return alert("درست معلومات لکھیں");
- p.name=name.trim();p.buy=Number(buy);p.sell=Number(sell);p.stock=Number(stock);
- store("khan_items",products);refresh();say("ریٹ تبدیل ہوگئے");
-}
-function deleteProduct(i){
- if(confirm(products[i].name+" حذف کریں؟")){
- products.splice(i,1);store("khan_items",products);refresh();
- }
-}
-function showProducts(){
- let q=(document.getElementById("psearch")?.value||"").toLowerCase();
- let box=document.getElementById("productList");box.innerHTML="";
- products.forEach((p,i)=>{
- if(!p.name.toLowerCase().includes(q))return;
- let d=document.createElement("div");d.className="item";
- let t=document.createElement("b");t.textContent=p.name;
- let info=document.createElement("p");
- info.textContent="خرید: "+money(p.buy)+" | فروخت: "+money(p.sell)+" | اسٹاک: "+(p.stock??0);
- let e=document.createElement("button");e.textContent="Edit";e.onclick=()=>editProduct(i);
- let x=document.createElement("button");x.textContent="Delete";x.className="danger";x.onclick=()=>deleteProduct(i);
- d.append(t,info,e,x);box.append(d);
- });
+function initLogos(){
+  const html = royalLogoSVG();
+  document.getElementById("splashLogo").innerHTML = html;
+  document.getElementById("headerLogo").innerHTML = html;
 }
 
-// CUSTOMERS
-function addCustomer(){
- let name=cname.value.trim(),phone=cphone.value.trim(),due=Number(copening.value||0);
- if(!name)return alert("نام لکھیں");
- if(!Number.isFinite(due)||due<0)return alert("درست بقایا لکھیں");
- if(phone&&customers.some(c=>c.phone===phone))return alert("یہ نمبر پہلے موجود ہے");
- customers.push({
- id:Date.now()+"_"+Math.random(),name,phone,due,
- history:due?[{type:"پہلا بقایا",amount:due,date:new Date().toLocaleString()}]:[]
- });
- store("khan_customers",customers);
- cname.value=cphone.value=copening.value="";
- refresh();say("کسٹمر محفوظ ہوگیا");
-}
-function showCustomers(){
- let q=(document.getElementById("csearch")?.value||"").toLowerCase();
- let box=document.getElementById("customerList");box.innerHTML="";
- customers.forEach(c=>{
- if(!c.name.toLowerCase().includes(q)&&!(c.phone||"").includes(q))return;
- let d=document.createElement("div");d.className="item";
- let t=document.createElement("b");t.textContent=c.name;
- let p=document.createElement("p");p.textContent=(c.phone||"")+" | بقایا: "+money(c.due);
- let b=document.createElement("button");b.textContent="کھاتہ کھولیں";b.onclick=()=>showLedger(c.id);
- d.append(t,p,b);box.append(d);
- });
- if(!box.children.length)box.textContent="کسٹمر نہیں ملا";
-}
-function showLedger(id){
- selected=id;
- let c=customers.find(x=>x.id===id);if(!c)return;
- let box=document.getElementById("ledger");box.innerHTML="";
- let h=document.createElement("h3");h.textContent=c.name;
- let due=document.createElement("h2");due.textContent="بقایا: "+money(c.due);
- box.append(h,due);
- let add=document.createElement("button");add.textContent="مزید ادھار";add.onclick=()=>changeDue(id,"add");
- let rec=document.createElement("button");rec.textContent="رقم وصول";rec.className="blue";rec.onclick=()=>changeDue(id,"receive");
- let edit=document.createElement("button");edit.textContent="نام / نمبر تبدیل";edit.onclick=()=>editCustomer(id);
- let del=document.createElement("button");del.textContent="کھاتہ ختم";del.className="danger";del.onclick=()=>deleteCustomer(id);
- box.append(add,rec,edit,del);
- let title=document.createElement("h4");title.textContent="کھاتے کی تاریخ";box.append(title);
- (c.history||[]).slice().reverse().forEach(x=>{
- let p=document.createElement("p");p.textContent=x.type+" "+money(x.amount)+" — "+x.date;box.append(p);
- });
-}
-function changeDue(id,type){
- let c=customers.find(x=>x.id===id);
- let v=prompt(type==="add"?"مزید ادھار کتنے روپے؟":"کتنے روپے وصول ہوئے؟");
- if(v===null)return;
- let n=Number(v);
- if(!Number.isFinite(n)||n<=0)return alert("درست رقم لکھیں");
- if(type==="receive"&&n>c.due)return alert("بقایا سے زیادہ وصولی نہیں ہوسکتی");
- c.due=type==="add"?Number(c.due)+n:Number(c.due)-n;
- c.history=c.history||[];
- c.history.push({type:type==="add"?"مزید ادھار":"وصولی",amount:n,date:new Date().toLocaleString()});
- store("khan_customers",customers);refresh();showLedger(id);say("کھاتہ اپڈیٹ ہوگیا");
-}
-function editCustomer(id){
- let c=customers.find(x=>x.id===id);
- let n=prompt("نام",c.name);if(n===null)return;
- let p=prompt("موبائل نمبر",c.phone);if(p===null)return;
- if(!n.trim())return alert("نام خالی نہیں ہوسکتا");
- c.name=n.trim();c.phone=p.trim();
- store("khan_customers",customers);refresh();showLedger(id);
-}
-function deleteCustomer(id){
- let c=customers.find(x=>x.id===id);
- if(c.due>0&&!confirm("اس کسٹمر کا بقایا "+money(c.due)+" ہے۔ پھر بھی حذف کریں؟"))return;
- if(!confirm("پورا کسٹمر کھاتہ حذف ہوگا۔ یقین ہے؟"))return;
- customers=customers.filter(x=>x.id!==id);
- store("khan_customers",customers);
- selected=null;document.getElementById("ledger").textContent="کسٹمر حذف ہوگیا";
- refresh();
-}
+/* SPLASH LOADER */
+(function runSplash(){
+  initLogos();
+  const bar = document.getElementById("loaderBar");
+  const txt = document.getElementById("loaderText");
+  const splash = document.getElementById("splash");
+  const steps = [
+    [25, "آف لائن اسٹوریج چیک ہو رہا ہے..."],
+    [55, "ریٹ اور اسٹاک لوڈ ہو رہے ہیں..."],
+    [82, "کھاتہ اور رپورٹس تیار ہو رہی ہیں..."],
+    [100, "KHAN MART تیار ہے!"]
+  ];
+  let idx = 0;
+  const timer = setInterval(() => {
+    if(idx < steps.length){
+      bar.style.width = steps[idx][0] + "%";
+      txt.textContent = steps[idx][1];
+      idx++;
+    } else {
+      clearInterval(timer);
+      setTimeout(() => splash.classList.add("hide"), 220);
+    }
+  }, 300);
+})();
 
-// SALES
-function fillSales(){
- saleProduct.innerHTML="";
- products.forEach((p,i)=>saleProduct.add(new Option(p.name+" — "+money(p.sell),i)));
- saleCustomer.innerHTML="";
- saleCustomer.add(new Option("نقد فروخت", ""));
- customers.forEach(c=>saleCustomer.add(new Option(c.name,c.id)));
-}
-function addSale(){
- let i=Number(saleProduct.value),p=products[i],qty=Number(saleQty.value);
- if(!p||!Number.isInteger(qty)||qty<=0)return alert("چیز اور درست مقدار منتخب کریں");
- if(Number(p.stock||0)<qty)return alert("اسٹاک میں اتنی مقدار موجود نہیں");
- let total=Number(p.sell)*qty;
- let cid=saleCustomer.value;
- if(cid){
-  let c=customers.find(x=>x.id===cid);if(!c)return;
-  if(!confirm(c.name+" کے کھاتے میں "+money(total)+" ادھار شامل ہوگا؟"))return;
-  c.due=Number(c.due)+total;c.history=c.history||[];
-  c.history.push({type:"فروخت کا ادھار",amount:total,date:new Date().toLocaleString()});
-  store("khan_customers",customers);
- }
- p.stock=Number(p.stock||0)-qty;
- store("khan_items",products);
- sales.push({name:p.name,qty,total,date:new Date().toISOString(),customer:cid?"ادھار":"نقد"});
- store("khan_sales",sales);
- saleQty.value="";refresh();say("فروخت محفوظ ہوگئی");
-}
-function showSales(){
- let box=document.getElementById("saleList");box.innerHTML="";
- sales.slice().reverse().forEach(s=>{
- let d=document.createElement("div");d.className="item";
- d.textContent=s.name+" × "+s.qty+" = "+money(s.total)+" | "+s.customer+" | "+new Date(s.date).toLocaleDateString();
- box.append(d);
- });
-}
+/* STORAGE & STATE */
+const KEYS = {
+  products: "km_v4_products",
+  customers: "km_v4_customers",
+  sales: "km_v4_sales",
+  expenses: "km_v4_expenses"
+};
 
-// EXPENSES
-function addExpense(){
- let name=expenseName.value.trim(),amount=Number(expenseAmount.value);
- if(!name||expenseAmount.value===""||!Number.isFinite(amount)||amount<=0)return alert("درست خرچہ درج کریں");
- expenses.push({name,amount,date:new Date().toISOString()});
- store("khan_expenses",expenses);
- expenseName.value=expenseAmount.value="";
- refresh();say("خرچہ محفوظ ہوگیا");
-}
-function showExpenses(){
- let box=document.getElementById("expenseList");box.innerHTML="";
- expenses.slice().reverse().forEach((e,i)=>{
- let d=document.createElement("div");d.className="item";
- let p=document.createElement("p");p.textContent=e.name+" — "+money(e.amount)+" — "+new Date(e.date).toLocaleDateString();
- let b=document.createElement("button");b.textContent="حذف";b.className="danger";
- b.onclick=()=>{if(confirm("خرچہ حذف کریں؟")){expenses.splice(expenses.length-1-i,1);store("khan_expenses",expenses);refresh()}};
- d.append(p,b);box.append(d);
- });
-}
-
-// REPORTS
-function isToday(d){return new Date(d).toDateString()===new Date().toDateString()}
-function showReport(){
- let st=sales.filter(s=>isToday(s.date)).reduce((a,b)=>a+Number(b.total),0);
- let ex=expenses.filter(s=>isToday(s.date)).reduce((a,b)=>a+Number(b.amount),0);
- let all=sales.reduce((a,b)=>a+Number(b.total),0);
- let allEx=expenses.reduce((a,b)=>a+Number(b.amount),0);
- let profit=sales.reduce((a,s)=>{
- let p=products.find(x=>x.name===s.name);
- return a+(Number(s.total)-Number(p?.buy||0)*Number(s.qty));
- },0)-allEx;
- document.getElementById("report").textContent=
- "آج کی فروخت: "+money(st)+" | آج کے اخراجات: "+money(ex)+
- " | کل فروخت: "+money(all)+" | کل اخراجات: "+money(allEx)+
- " | تخمینی منافع: "+money(profit);
-}
-
-// BACKUP & RESTORE
-function exportData(){
- let data={products,customers,sales,expenses,version:1};
- let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- let url=URL.createObjectURL(blob);
- let a=document.createElement("a");a.href=url;
- a.download="KHAN_STORE_BACKUP.json";a.click();
- URL.revokeObjectURL(url);
- say("بیک اپ فائل تیار ہوگئی");
-}
-function importData(){
- let f=backupFile.files[0];if(!f)return alert("بیک اپ فائل منتخب کریں");
- let reader=new FileReader();
- reader.onload=()=>{
- try{
- let d=JSON.parse(reader.result);
- if(!Array.isArray(d.products)||!Array.isArray(d.customers))throw Error();
- if(!confirm("موجودہ ڈیٹا بیک اپ سے تبدیل ہوگا۔ جاری رکھیں؟"))return;
- products=d.products;customers=d.customers;
- sales=Array.isArray(d.sales)?d.sales:[];
- expenses=Array.isArray(d.expenses)?d.expenses:[];
- store("khan_items",products);store("khan_customers",customers);
- store("khan_sales",sales);store("khan_expenses",expenses);
- refresh();alert("ڈیٹا واپس آگیا");
- }catch(e){alert("غلط یا نامکمل بیک اپ فائل")}
- };
- reader.readAsText(f);
-}
-
-// BASIC AI SEARCH
-
-let recognition = null;
-
-function aiReply(text){
- document.getElementById("aiAnswer").textContent=text;
- document.getElementById("voiceStatus").textContent="جواب تیار ہے";
-
- if("speechSynthesis" in window){
-  speechSynthesis.cancel();
-  let msg=new SpeechSynthesisUtterance(text);
-  msg.lang="ur-PK";
-  msg.rate=0.9;
-  msg.pitch=0.9;
-  speechSynthesis.speak(msg);
- }
-}
-
-function aiCommand(){
- let q=document.getElementById("aiText").value.trim().toLowerCase();
-
- if(!q)return aiReply("براہ کرم اپنا حکم بتائیں");
-
- let p=products.find(x=>q.includes(x.name.toLowerCase()));
-
- if(p){
-  return aiReply(
-   p.name+" کا خریداری ریٹ "+p.buy+
-   " روپے اور فروخت ریٹ "+p.sell+" روپے ہے۔"
-  );
- }
-
- let c=customers.find(x=>q.includes(x.name.toLowerCase()));
-
- if(c){
-  return aiReply(
-   c.name+" کا کل بقایا "+c.due+" روپے ہے۔"
-  );
- }
-
- if(q.includes("آج کی فروخت") || q.includes("today sales")){
-  let total=sales.filter(s=>isToday(s.date))
-   .reduce((a,s)=>a+Number(s.total),0);
-  return aiReply("آج کی کل فروخت "+total+" روپے ہے۔");
- }
-
- aiReply("معاف کیجیے، یہ چیز میری میموری میں نہیں ملی۔");
-}
-
-function voiceInput(){
- const SR=window.SpeechRecognition ||
-          window.webkitSpeechRecognition;
-
- if(!SR){
-  return aiReply("آپ کے براؤزر میں آواز سننے کی سہولت دستیاب نہیں۔");
- }
-
- if(recognition)recognition.abort();
-
- recognition=new SR();
- recognition.lang="ur-PK";
- recognition.continuous=false;
- recognition.interimResults=false;
-
- recognition.onstart=()=>{
-  document.getElementById("voiceStatus").textContent="سن رہا ہوں...";
- };
-
- recognition.onresult=(event)=>{
-  let text=event.results[0][0].transcript;
-  document.getElementById("aiText").value=text;
-  aiCommand();
- };
-
- recognition.onerror=()=>{
-  document.getElementById("voiceStatus").textContent="آواز سمجھنے میں مسئلہ ہوا۔";
- };
-
- recognition.onend=()=>{
-  if(document.getElementById("voiceStatus").textContent==="سن رہا ہوں..."){
-   document.getElementById("voiceStatus").textContent="آواز مکمل ہوئی۔";
+function loadArr(key){
+  try{
+    const raw = localStorage.getItem(key);
+    if(!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  }catch(e){
+    return [];
   }
- };
-
- recognition.start();
 }
 
-function stopVoice(){
- if(recognition)recognition.stop();
- if("speechSynthesis" in window)speechSynthesis.cancel();
- document.getElementById("voiceStatus").textContent="آواز بند ہے۔";
+function saveArr(key, arr){
+  try{
+    localStorage.setItem(key, JSON.stringify(arr));
+  }catch(e){
+    setBanner("⚠️ میموری میں جگہ کم ہے یا اسٹوریج بلاک ہے۔");
+  }
 }
 
+const RETAIL_UNITS = ["KG", "عدد", "لیٹر"];
+const BULK_UNITS = ["بوری", "پیکٹ", "درجن"];
 
-function refresh(){
- showProducts();showCustomers();fillSales();showSales();showExpenses();showReport();
- document.getElementById("totalProducts").textContent=products.length;
- document.getElementById("totalCustomers").textContent=customers.length;
- document.getElementById("todaySales").textContent=money(sales.filter(s=>isToday(s.date)).reduce((a,s)=>a+Number(s.total),0));
- document.getElementById("todayExpenses").textContent=money(expenses.filter(s=>isToday(s.date)).reduce((a,s)=>a+Number(s.amount),0));
- document.getElementById("totalDue").textContent=money(customers.reduce((a,c)=>a+Number(c.due||0),0));
+function normalizeUnit(u){
+  if(!u) return "عدد";
+  if(u.includes("KG")) return "KG";
+  if(u.includes("عدد")) return "عدد";
+  if(u.includes("لیٹر")) return "لیٹر";
+  if(u.includes("بوری")) return "بوری";
+  if(u.includes("پیکٹ")) return "پیکٹ";
+  if(u.includes("درجن")) return "درجن";
+  return u;
 }
-refresh();
+
+function detectCategory(cat, unit){
+  if(cat === "bulk" || cat === "retail") return cat;
+  const u = normalizeUnit(unit);
+  return BULK_UNITS.includes(u) ? "bulk" : "retail";
+}
+
+let products = loadArr(KEYS.products).map(p => {
+  const u = normalizeUnit(p.unit);
+  return { ...p, unit: u, category: detectCategory(p.category, u) };
+});
+let customers = loadArr(KEYS.customers);
+let sales = loadArr(KEYS.sales).map(s => ({ ...s, unit: normalizeUnit(s.unit) }));
+let expenses = loadArr(KEYS.expenses);
+let activeCustomerId = null;
+
+function setBanner(msg){
+  document.getElementById("statusBanner").textContent = msg;
+}
+
+function fmtMoney(num){
+  const n = Number(num || 0);
+  const clean = Number.isInteger(n) ? n : Number(n.toFixed(2));
+  return clean.toLocaleString("en-PK") + " Rs";
+}
+
+function fmtQty(qty, unit){
+  const n = Number(qty || 0);
+  const clean = Number.isInteger(n) ? n : Number(n.toFixed(3));
+  const u = normalizeUnit(unit);
+  return clean + " " + u;
+}
+
+function nowStamp(){
+  const d = new Date();
+  const datePart = d.toLocaleDateString("en-PK", {
+    year: "numeric",
+    month: "short",
+    day: "numeric"
+  });
+  const timePart = d.toLocaleTimeString("en-PK", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true
+  });
+  return `${datePart} • ${timePart}`;
+}
+
+function isToday(iso){
+  if(!iso) return false;
+  const d = new Date(iso);
+  const t = new Date();
+  return d.getFullYear() === t.getFullYear() &&
+         d.getMonth() === t.getMonth() &&
+         d.getDate() === t.getDate();
+}
+
+function esc(str){
+  return String(str ?? "").replace(/[&<>"']/g, m => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[m]));
+}
+
+/* CUSTOM MODAL HELPERS */
+function closeModal(){
+  document.getElementById("modalBackdrop").classList.remove("show");
+  document.getElementById("modalBody").innerHTML = "";
+  document.getElementById("modalFooter").innerHTML = "";
+}
+
+function openModal(title, bodyHtml, buttons){
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalBody").innerHTML = bodyHtml;
+  const footer = document.getElementById("modalFooter");
+  footer.innerHTML = "";
+  buttons.forEach(b => {
+    const btn = document.createElement("button");
+    btn.textContent = b.label;
+    if(b.cls) btn.className = b.cls;
+    btn.onclick = () => b.onClick(closeModal);
+    footer.appendChild(btn);
+  });
+  document.getElementById("modalBackdrop").classList.add("show");
+}
+
+function showAlert(msg, title = "پیغام"){
+  openModal(title, `<p style="margin:0;line-height:1.7;font-size:14px">${esc(msg)}</p>`, [
+    { label: "ٹھیک ہے", onClick: close => close() }
+  ]);
+}
+
+function showConfirm(msg, onYes, title = "تصدیق کریں", yesCls = "btn-danger"){
+  openModal(title, `<p style="margin:0;line-height:1.7;font-size:14px">${esc(msg)}</p>`, [
+    { label: "منسوخ", cls: "btn-gray", onClick: close => close() },
+    { label: "جی ہاں", cls: yesCls, onClick: close => { close(); onYes(); } }
+  ]);
+}
+
+/* NAVIGATION */
+function openTab(tabId, btnEl){
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  const target = document.getElementById(tabId);
+  if(target) target.classList.add("active");
+
+  const navButtons = document.querySelectorAll("#mainNav button");
+  navButtons.forEach(b => b.classList.remove("active"));
+  if(btnEl){
+    btnEl.classList.add("active");
+  } else {
+    navButtons.forEach(b => {
+      if((b.getAttribute("onclick") || "").includes(`'${tabId}'`)) b.classList.add("active");
+    });
+  }
+  refreshAll();
+}
+
+/* PRODUCTS: BOX 1 (KG/ADAD) & BOX 2 (BORI/PACKET) */
+function saveProductItem(category, name, unit, buy, sell, stock, alertLimit){
+  if(!name) return showAlert("براہ کرم چیز کا نام لکھیں۔");
+  if(!Number.isFinite(buy) || buy < 0 || !Number.isFinite(sell) || sell < 0){
+    return showAlert("خریداری اور فروخت ریٹ درست لکھیں۔");
+  }
+  if(!Number.isFinite(stock) || stock < 0 || !Number.isFinite(alertLimit) || alertLimit < 0){
+    return showAlert("اسٹاک اور الرٹ کی مقدار درست لکھیں۔");
+  }
+
+  const idx = products.findIndex(
+    p => p.name.toLowerCase() === name.toLowerCase() &&
+         normalizeUnit(p.unit) === unit &&
+         detectCategory(p.category, p.unit) === category
+  );
+
+  if(idx >= 0){
+    const oldStock = Number(products[idx].stock || 0);
+    products[idx] = {
+      ...products[idx],
+      category,
+      name,
+      unit,
+      alertLimit,
+      buy,
+      sell,
+      stock: Number((oldStock + stock).toFixed(3))
+    };
+    setBanner(`"${name}" (${unit}) کا اسٹاک اور ریٹ اپڈیٹ ہو گیا۔`);
+  } else {
+    products.push({
+      id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2,6),
+      category,
+      name,
+      unit,
+      alertLimit,
+      buy,
+      sell,
+      stock: Number(stock.toFixed(3))
+    });
+    setBanner(`"${name}" (${unit}) محفوظ ہو گئی۔`);
+  }
+
+  saveArr(KEYS.products, products);
+  refreshAll();
+  return true;
+}
+
+function addRetailProduct(){
+  const name = document.getElementById("r_name").value.trim();
+  const unit = normalizeUnit(document.getElementById("r_unit").value);
+  const alertLimit = Number(document.getElementById("r_alert").value || 5);
+  const buy = Number(document.getElementById("r_buy").value);
+  const sell = Number(document.getElementById("r_sell").value);
+  const stock = Number(document.getElementById("r_stock").value || 0);
+
+  if(saveProductItem("retail", name, unit, buy, sell, stock, alertLimit)){
+    document.getElementById("r_name").value = "";
+    document.getElementById("r_buy").value = "";
+    document.getElementById("r_sell").value = "";
+    document.getElementById("r_stock").value = "";
+  }
+}
+
+function addBulkProduct(){
+  const name = document.getElementById("b_name").value.trim();
+  const unit = normalizeUnit(document.getElementById("b_unit").value);
+  const alertLimit = Number(document.getElementById("b_alert").value || 2);
+  const buy = Number(document.getElementById("b_buy").value);
+  const sell = Number(document.getElementById("b_sell").value);
+  const stock = Number(document.getElementById("b_stock").value || 0);
+
+  if(saveProductItem("bulk", name, unit, buy, sell, stock, alertLimit)){
+    document.getElementById("b_name").value = "";
+    document.getElementById("b_buy").value = "";
+    document.getElementById("b_sell").value = "";
+    document.getElementById("b_stock").value = "";
+  }
+}
+
+function openEditProductModal(index){
+  const p = products[index];
+  if(!p) return;
+  const cat = detectCategory(p.category, p.unit);
+  const curUnit = normalizeUnit(p.unit);
+  const allowedUnits = cat === "bulk" ? BULK_UNITS : RETAIL_UNITS;
+  const unitOpts = allowedUnits.map(u => `<option value="${esc(u)}" ${curUnit===u?"selected":""}>${esc(u)}</option>`).join("");
+  const boxLabel = cat === "bulk" ? "بوری / پیکٹ / درجن" : "KG / عدد / لیٹر";
+
+  openModal(`تبدیلی کریں (${boxLabel})`, `
+    <label>چیز کا نام</label>
+    <input id="m_pname" value="${esc(p.name)}">
+    <label>یونٹ</label>
+    <select id="m_punit">${unitOpts}</select>
+    <div class="grid-2">
+      <div>
+        <label>فی ${esc(curUnit)} خریداری ریٹ</label>
+        <input id="m_pbuy" type="number" step="any" min="0" value="${esc(p.buy)}">
+      </div>
+      <div>
+        <label>فی ${esc(curUnit)} فروخت ریٹ</label>
+        <input id="m_psell" type="number" step="any" min="0" value="${esc(p.sell)}">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <label>موجودہ اسٹاک</label>
+        <input id="m_pstock" type="number" step="any" min="0" value="${esc(p.stock ?? 0)}">
+      </div>
+      <div>
+        <label>کم اسٹاک الرٹ حد</label>
+        <input id="m_palert" type="number" step="any" min="0" value="${esc(p.alertLimit ?? 5)}">
+      </div>
+    </div>
+  `, [
+    { label: "منسوخ", cls: "btn-gray", onClick: close => close() },
+    {
+      label: "محفوظ کریں",
+      onClick: close => {
+        const nName = document.getElementById("m_pname").value.trim();
+        const nUnit = normalizeUnit(document.getElementById("m_punit").value);
+        const nBuy = Number(document.getElementById("m_pbuy").value);
+        const nSell = Number(document.getElementById("m_psell").value);
+        const nStock = Number(document.getElementById("m_pstock").value);
+        const nAlert = Number(document.getElementById("m_palert").value);
+        if(!nName) return showAlert("چیز کا نام خالی نہیں ہو سکتا۔");
+        if([nBuy,nSell,nStock,nAlert].some(v => !Number.isFinite(v) || v < 0)){
+          return showAlert("تمام نمبر درست ہونے چاہئیں۔");
+        }
+        products[index] = {
+          ...p,
+          category: cat,
+          name: nName,
+          unit: nUnit,
+          buy: nBuy,
+          sell: nSell,
+          stock: Number(nStock.toFixed(3)),
+          alertLimit: nAlert
+        };
+        saveArr(KEYS.products, products);
+        close();
+        refreshAll();
+        setBanner(`"${nName}" اپڈیٹ ہو گئی۔`);
+      }
+    }
+  ]);
+}
+
+function deleteProduct(index){
+  const p = products[index];
+  if(!p) return;
+  showConfirm(`کیا آپ "${p.name}" (${normalizeUnit(p.unit)}) کو حذف کرنا چاہتے ہیں؟`, () => {
+    products.splice(index, 1);
+    saveArr(KEYS.products, products);
+    refreshAll();
+    setBanner(`"${p.name}" حذف کر دی گئی۔`);
+  }, "چیز حذف کریں");
+}
+
+function renderProductCards(list, targetBox, emptyText){
+  targetBox.innerHTML = "";
+  if(!list.length){
+    targetBox.innerHTML = `<div class="empty-msg">${esc(emptyText)}</div>`;
+    return;
+  }
+  list.forEach(({ p, idx }) => {
+    const u = normalizeUnit(p.unit);
+    const stock = Number(p.stock || 0);
+    const limit = Number(p.alertLimit ?? 5);
+    const isLow = stock <= limit;
+    const badge = isLow
+      ? `<span class="badge badge-low">اسٹاک کم!</span>`
+      : `<span class="badge badge-ok">اسٹاک موجود</span>`;
+
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = `
+      <div class="item-title">${esc(p.name)} <span class="badge badge-credit">${esc(u)}</span> ${badge}</div>
+      <div class="item-meta">
+        موجودہ اسٹاک: <b>${esc(fmtQty(stock, u))}</b><br>
+        فی ${esc(u)} خریداری ریٹ: <b>${fmtMoney(p.buy)}</b> | فی ${esc(u)} فروخت ریٹ: <b>${fmtMoney(p.sell)}</b>
+      </div>
+      <div>
+        <button onclick="openEditProductModal(${idx})">✏️ ایڈٹ</button>
+        <button class="btn-danger" onclick="deleteProduct(${idx})">🗑️ ڈیلیٹ</button>
+      </div>
+    `;
+    targetBox.appendChild(div);
+  });
+}
+
+function renderProducts(){
+  const q = (document.getElementById("psearch")?.value || "").trim().toLowerCase();
+  const retailBox = document.getElementById("retailProductList");
+  const bulkBox = document.getElementById("bulkProductList");
+
+  const mapped = products
+    .map((p, idx) => ({ p, idx }))
+    .filter(({ p }) => {
+      const u = normalizeUnit(p.unit).toLowerCase();
+      return !q || p.name.toLowerCase().includes(q) || u.includes(q);
+    });
+
+  const retailList = mapped.filter(({ p }) => detectCategory(p.category, p.unit) === "retail");
+  const bulkList = mapped.filter(({ p }) => detectCategory(p.category, p.unit) === "bulk");
+
+  renderProductCards(retailList, retailBox, "KG / عدد / لیٹر والی کوئی چیز ابھی درج نہیں ہے۔");
+  renderProductCards(bulkList, bulkBox, "بوری / پیکٹ / درجن والی کوئی چیز ابھی درج نہیں ہے۔");
+}
+
+/* CUSTOMERS, OFFLINE CALL & WHATSAPP */
+function cleanPhoneForTel(phone){
+  return String(phone || "").replace(/[^\d+]/g, "");
+}
+
+function cleanPhoneForWa(phone){
+  let d = String(phone || "").replace(/\D/g, "");
+  if(!d) return "";
+  if(d.startsWith("00")) d = d.slice(2);
+  if(d.startsWith("0") && d.length === 11) d = "92" + d.slice(1);
+  return d;
+}
+
+function makeCall(phone){
+  const tel = cleanPhoneForTel(phone);
+  if(!tel) return showAlert("اس کسٹمر کا فون نمبر درج نہیں ہے۔");
+  window.location.href = "tel:" + tel;
+}
+
+function openWhatsApp(customer){
+  const waNum = cleanPhoneForWa(customer.phone);
+  const dueVal = Number(customer.due || 0);
+  const msg = dueVal > 0
+    ? `السلام علیکم ${customer.name}، KHAN MART سے یاد دہانی: آپ کے کھاتے میں کل بقایا ${fmtMoney(dueVal)} ہے۔`
+    : `السلام علیکم ${customer.name}، KHAN MART سے پیغام۔`;
+  const encoded = encodeURIComponent(msg);
+
+  const appUri = waNum
+    ? `whatsapp://send?phone=${waNum}&text=${encoded}`
+    : `whatsapp://send?text=${encoded}`;
+  const webFallback = waNum
+    ? `https://wa.me/${waNum}?text=${encoded}`
+    : `https://wa.me/?text=${encoded}`;
+
+  window.location.href = appUri;
+  setTimeout(() => {
+    if(document.hasFocus()){
+      try{
+        window.open(webFallback, "_blank", "noopener");
+      }catch(e){}
+    }
+  }, 900);
+}
+
+function addCustomer(){
+  const name = document.getElementById("cname").value.trim();
+  const phone = document.getElementById("cphone").value.trim();
+  const opening = Number(document.getElementById("copening").value || 0);
+
+  if(!name) return showAlert("براہ کرم کسٹمر کا نام لکھیں۔");
+  if(!Number.isFinite(opening) || opening < 0) return showAlert("پہلا بقایا درست لکھیں۔");
+  if(phone && customers.some(c => c.phone === phone)){
+    return showAlert("یہ فون نمبر پہلے سے موجود ہے۔");
+  }
+
+  const newCust = {
+    id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2,6),
+    name,
+    phone,
+    due: Number(opening.toFixed(2)),
+    history: opening > 0
+      ? [{ type: "پہلا بقایا", amount: opening, date: nowStamp(), ts: Date.now() }]
+      : []
+  };
+
+  customers.push(newCust);
+  activeCustomerId = newCust.id;
+  saveArr(KEYS.customers, customers);
+  document.getElementById("cname").value = "";
+  document.getElementById("cphone").value = "";
+  document.getElementById("copening").value = "";
+  refreshAll();
+  setBanner(`کسٹمر "${name}" محفوظ ہو گیا۔`);
+}
+
+function renderCustomers(){
+  const q = (document.getElementById("csearch")?.value || "").trim().toLowerCase();
+  const box = document.getElementById("customerList");
+  box.innerHTML = "";
+
+  const list = customers.filter(c =>
+    !q ||
+    c.name.toLowerCase().includes(q) ||
+    String(c.phone || "").toLowerCase().includes(q)
+  );
+
+  if(!list.length){
+    box.innerHTML = `<div class="empty-msg">کوئی کسٹمر نہیں ملا۔</div>`;
+    return;
+  }
+
+  list.forEach(c => {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = `
+      <div class="item-title">${esc(c.name)}</div>
+      <div class="item-meta">
+        فون: <b>${esc(c.phone || "درج نہیں")}</b> |
+        بقایا: <b style="color:var(--gold)">${fmtMoney(c.due)}</b>
+      </div>
+      <div>
+        <button onclick="openLedger('${esc(c.id)}')">📒 کھاتہ</button>
+        <button class="btn-call" onclick="makeCall('${esc(c.phone || "")}')">📞 کال</button>
+        <button class="btn-wa" onclick="openWhatsAppById('${esc(c.id)}')">💬 واٹس ایپ</button>
+      </div>
+    `;
+    box.appendChild(div);
+  });
+}
+
+function openWhatsAppById(id){
+  const c = customers.find(x => x.id === id);
+  if(!c) return;
+  openWhatsApp(c);
+}
+
+function openLedger(id){
+  activeCustomerId = id;
+  const c = customers.find(x => x.id === id);
+  const box = document.getElementById("ledgerBox");
+  if(!c){
+    box.innerHTML = `<div class="empty-msg">کسٹمر نہیں ملا۔</div>`;
+    return;
+  }
+
+  const hist = (c.history || []).slice().reverse();
+  const histHtml = hist.length
+    ? hist.map(h => `
+        <div class="list-row">
+          <span class="hist-detail">${esc(h.type)} — ${fmtMoney(h.amount)}</span>
+          <span class="hist-date">${esc(h.date || "")}</span>
+        </div>
+      `).join("")
+    : `<div class="empty-msg">ابھی کوئی سابقہ لین دین موجود نہیں۔</div>`;
+
+  box.innerHTML = `
+    <div class="item" style="margin-top:0">
+      <div class="item-title" style="font-size:17px">${esc(c.name)}</div>
+      <div class="item-meta">فون نمبر: <b>${esc(c.phone || "درج نہیں")}</b></div>
+      <div class="stat gold" style="margin:8px 0">
+        <small>موجودہ کل بقایا</small>
+        <strong>${fmtMoney(c.due)}</strong>
+      </div>
+      <div>
+        <button onclick="openDueModal('${esc(c.id)}','add')">➕ مزید ادھار</button>
+        <button class="btn-blue" onclick="openDueModal('${esc(c.id)}','receive')">💵 رقم وصول</button>
+        <button class="btn-gold" onclick="openEditCustomerModal('${esc(c.id)}')">✏️ ایڈٹ</button>
+        <button class="btn-danger" onclick="deleteCustomer('${esc(c.id)}')">🗑️ ڈیلیٹ</button>
+        <button class="btn-call" onclick="makeCall('${esc(c.phone || "")}')">📞 کال کریں</button>
+        <button class="btn-wa" onclick="openWhatsAppById('${esc(c.id)}')">💬 واٹس ایپ میسج</button>
+      </div>
+    </div>
+    <h4 style="margin:10px 0 6px;color:var(--green-bright)">کھاتے کی تاریخ (تازہ ترین اوپر)</h4>
+    ${histHtml}
+  `;
+}
+
+function openDueModal(id, mode){
+  const c = customers.find(x => x.id === id);
+  if(!c) return;
+  const isAdd = mode === "add";
+  openModal(isAdd ? `${c.name} — مزید ادھار` : `${c.name} — رقم وصولی`, `
+    <p style="margin:0 0 8px;font-size:13px;color:var(--muted)">موجودہ بقایا: <b>${fmtMoney(c.due)}</b></p>
+    <label>${isAdd ? "ادھار رقم (Rs)" : "وصول شدہ رقم (Rs)"}</label>
+    <input id="m_dueAmt" type="number" step="any" min="0.01" placeholder="رقم لکھیں">
+  `, [
+    { label: "منسوخ", cls: "btn-gray", onClick: close => close() },
+    {
+      label: "محفوظ کریں",
+      cls: isAdd ? "" : "btn-blue",
+      onClick: close => {
+        const amt = Number(document.getElementById("m_dueAmt").value);
+        if(!Number.isFinite(amt) || amt <= 0) return showAlert("براہ کرم درست رقم لکھیں۔");
+        if(!isAdd && amt > Number(c.due || 0)){
+          return showAlert("وصولی کی رقم کل بقایا سے زیادہ نہیں ہو سکتی۔");
+        }
+        c.due = Number((isAdd ? Number(c.due || 0) + amt : Number(c.due || 0) - amt).toFixed(2));
+        c.history = c.history || [];
+        c.history.push({
+          type: isAdd ? "مزید ادھار" : "وصولی",
+          amount: amt,
+          date: nowStamp(),
+          ts: Date.now()
+        });
+        saveArr(KEYS.customers, customers);
+        close();
+        refreshAll();
+        setBanner(`${c.name} کا کھاتہ اپڈیٹ ہو گیا۔`);
+      }
+    }
+  ]);
+}
+
+function openEditCustomerModal(id){
+  const c = customers.find(x => x.id === id);
+  if(!c) return;
+  openModal("کسٹمر کی معلومات تبدیل کریں", `
+    <label>کسٹمر کا نام</label>
+    <input id="m_cname" value="${esc(c.name)}">
+    <label>موبائل نمبر</label>
+    <input id="m_cphone" type="tel" value="${esc(c.phone || "")}">
+  `, [
+    { label: "منسوخ", cls: "btn-gray", onClick: close => close() },
+    {
+      label: "محفوظ کریں",
+      onClick: close => {
+        const nName = document.getElementById("m_cname").value.trim();
+        const nPhone = document.getElementById("m_cphone").value.trim();
+        if(!nName) return showAlert("کسٹمر کا نام خالی نہیں ہو سکتا۔");
+        c.name = nName;
+        c.phone = nPhone;
+        saveArr(KEYS.customers, customers);
+        close();
+        refreshAll();
+        setBanner(`"${nName}" کی معلومات اپڈیٹ ہو گئیں۔`);
+      }
+    }
+  ]);
+}
+
+function deleteCustomer(id){
+  const c = customers.find(x => x.id === id);
+  if(!c) return;
+  const warning = Number(c.due || 0) > 0
+    ? `اس کسٹمر کا ${fmtMoney(c.due)} بقایا باقی ہے۔ کیا آپ پھر بھی پورا کھاتہ حذف کرنا چاہتے ہیں؟`
+    : `کیا آپ "${c.name}" کا پورا کھاتہ حذف کرنا چاہتے ہیں؟`;
+
+  showConfirm(warning, () => {
+    customers = customers.filter(x => x.id !== id);
+    if(activeCustomerId === id) activeCustomerId = null;
+    saveArr(KEYS.customers, customers);
+    refreshAll();
+    setBanner(`"${c.name}" کا کھاتہ حذف کر دیا گیا۔`);
+  }, "کھاتہ حذف کریں");
+}
+
+/* SALES */
+function populateSaleDropdowns(){
+  const pSel = document.getElementById("saleProduct");
+  const cSel = document.getElementById("saleCustomer");
+  const prevP = pSel.value;
+  const prevC = cSel.value;
+
+  pSel.innerHTML = "";
+  if(!products.length){
+    pSel.add(new Option("پہلے ریٹ لسٹ میں چیز شامل کریں", ""));
+  } else {
+    const retailItems = products.map((p, idx) => ({ p, idx })).filter(({ p }) => detectCategory(p.category, p.unit) === "retail");
+    const bulkItems = products.map((p, idx) => ({ p, idx })).filter(({ p }) => detectCategory(p.category, p.unit) === "bulk");
+
+    if(retailItems.length){
+      const og1 = document.createElement("optgroup");
+      og1.label = "⚖️ KG / عدد / لیٹر والی اشیاء";
+      retailItems.forEach(({ p, idx }) => {
+        const u = normalizeUnit(p.unit);
+        og1.appendChild(new Option(`${p.name} [${u}] — ریٹ: ${fmtMoney(p.sell)} | اسٹاک: ${fmtQty(p.stock || 0, u)}`, String(idx)));
+      });
+      pSel.appendChild(og1);
+    }
+
+    if(bulkItems.length){
+      const og2 = document.createElement("optgroup");
+      og2.label = "🛍️ بوری / پیکٹ / درجن والی اشیاء";
+      bulkItems.forEach(({ p, idx }) => {
+        const u = normalizeUnit(p.unit);
+        og2.appendChild(new Option(`${p.name} [${u}] — ریٹ: ${fmtMoney(p.sell)} | اسٹاک: ${fmtQty(p.stock || 0, u)}`, String(idx)));
+      });
+      pSel.appendChild(og2);
+    }
+
+    if(prevP !== "" && Number(prevP) < products.length) pSel.value = prevP;
+  }
+
+  cSel.innerHTML = "";
+  cSel.add(new Option("💵 نقد فروخت (Cash)", ""));
+  customers.forEach(c => {
+    cSel.add(new Option(`📒 ادھار — ${c.name} (بقایا: ${fmtMoney(c.due)})`, c.id));
+  });
+  if(prevC && customers.some(c => c.id === prevC)) cSel.value = prevC;
+
+  updateSalePreview();
+}
+
+function updateSalePreview(){
+  const idx = Number(document.getElementById("saleProduct").value);
+  const qty = Number(document.getElementById("saleQty").value || 0);
+  const p = products[idx];
+  const total = p && qty > 0 ? Number(p.sell || 0) * qty : 0;
+  document.getElementById("salePreviewTotal").textContent = fmtMoney(total);
+}
+
+function addSale(){
+  const idx = Number(document.getElementById("saleProduct").value);
+  const p = products[idx];
+  const qty = Number(document.getElementById("saleQty").value);
+  const cid = document.getElementById("saleCustomer").value;
+
+  if(!p) return showAlert("براہ کرم فروخت کے لیے چیز منتخب کریں۔");
+  if(!Number.isFinite(qty) || qty <= 0) return showAlert("براہ کرم درست مقدار لکھیں۔");
+
+  const u = normalizeUnit(p.unit);
+  const avail = Number(p.stock || 0);
+  if(qty > avail + 1e-9){
+    return showAlert(`اسٹاک میں صرف ${fmtQty(avail, u)} موجود ہے۔`);
+  }
+
+  const total = Number((Number(p.sell || 0) * qty).toFixed(2));
+  const buyCost = Number((Number(p.buy || 0) * qty).toFixed(2));
+  let payTypeText = "نقد";
+  let custName = "";
+
+  if(cid){
+    const c = customers.find(x => x.id === cid);
+    if(!c) return showAlert("منتخب کسٹمر نہیں ملا۔");
+    custName = c.name;
+    payTypeText = `ادھار (${c.name})`;
+    c.due = Number((Number(c.due || 0) + total).toFixed(2));
+    c.history = c.history || [];
+    c.history.push({
+      type: `فروخت (${p.name} — ${fmtQty(qty, u)})`,
+      amount: total,
+      date: nowStamp(),
+      ts: Date.now()
+    });
+    saveArr(KEYS.customers, customers);
+  }
+
+  p.stock = Number(Math.max(0, avail - qty).toFixed(3));
+  saveArr(KEYS.products, products);
+
+  sales.push({
+    id: "s_" + Date.now() + "_" + Math.random().toString(36).slice(2,6),
+    name: p.name,
+    unit: u,
+    qty: Number(qty.toFixed(3)),
+    total,
+    profit: Number((total - buyCost).toFixed(2)),
+    payType: payTypeText,
+    customerId: cid || "",
+    customerName: custName,
+    date: new Date().toISOString(),
+    dateText: nowStamp()
+  });
+  saveArr(KEYS.sales, sales);
+
+  document.getElementById("saleQty").value = "";
+  refreshAll();
+  setBanner(`فروخت محفوظ ہو گئی: ${p.name} (${fmtQty(qty, u)}) = ${fmtMoney(total)}`);
+}
+
+function deleteSale(saleId){
+  showConfirm("کیا آپ اس فروخت کے ریکارڈ کو حذف کرنا چاہتے ہیں؟", () => {
+    sales = sales.filter(s => s.id !== saleId);
+    saveArr(KEYS.sales, sales);
+    refreshAll();
+    setBanner("فروخت کا ریکارڈ حذف کر دیا گیا۔");
+  }, "فروخت حذف کریں");
+}
+
+function renderSales(){
+  const box = document.getElementById("saleList");
+  box.innerHTML = "";
+  if(!sales.length){
+    box.innerHTML = `<div class="empty-msg">ابھی کوئی فروخت درج نہیں ہوئی۔</div>`;
+    return;
+  }
+
+  sales.slice().reverse().forEach(s => {
+    const u = normalizeUnit(s.unit);
+    const isCredit = Boolean(s.customerId);
+    const badge = isCredit
+      ? `<span class="badge badge-credit">${esc(s.payType || "ادھار")}</span>`
+      : `<span class="badge badge-cash">نقد</span>`;
+
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = `
+      <div class="item-title">${esc(s.name)} — ${fmtQty(s.qty, u)} = <span style="color:var(--gold)">${fmtMoney(s.total)}</span> ${badge}</div>
+      <div class="item-meta">تاریخ: ${esc(s.dateText || new Date(s.date).toLocaleDateString())}</div>
+      <button class="btn-danger" onclick="deleteSale('${esc(s.id)}')">🗑️ ڈیلیٹ</button>
+    `;
+    box.appendChild(div);
+  });
+}
+
+/* EXPENSES */
+function addExpense(){
+  const name = document.getElementById("expenseName").value.trim();
+  const amount = Number(document.getElementById("expenseAmount").value);
+
+  if(!name) return showAlert("براہ کرم خرچے کی وجہ لکھیں۔");
+  if(!Number.isFinite(amount) || amount <= 0) return showAlert("براہ کرم درست رقم لکھیں۔");
+
+  expenses.push({
+    id: "e_" + Date.now() + "_" + Math.random().toString(36).slice(2,6),
+    name,
+    amount: Number(amount.toFixed(2)),
+    date: new Date().toISOString(),
+    dateText: nowStamp()
+  });
+  saveArr(KEYS.expenses, expenses);
+  document.getElementById("expenseName").value = "";
+  document.getElementById("expenseAmount").value = "";
+  refreshAll();
+  setBanner(`خرچہ "${name}" (${fmtMoney(amount)}) محفوظ ہو گیا۔`);
+}
+
+function deleteExpense(expId){
+  showConfirm("کیا آپ اس خرچے کو حذف کرنا چاہتے ہیں؟", () => {
+    expenses = expenses.filter(e => e.id !== expId);
+    saveArr(KEYS.expenses, expenses);
+    refreshAll();
+    setBanner("خرچہ حذف کر دیا گیا۔");
+  }, "خرچہ حذف کریں");
+}
+
+function renderExpenses(){
+  const box = document.getElementById("expenseList");
+  box.innerHTML = "";
+  if(!expenses.length){
+    box.innerHTML = `<div class="empty-msg">ابھی کوئی خرچہ درج نہیں ہوا۔</div>`;
+    return;
+  }
+
+  expenses.slice().reverse().forEach(e => {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = `
+      <div class="item-title">${esc(e.name)} — <span style="color:#ff9ba2">${fmtMoney(e.amount)}</span></div>
+      <div class="item-meta">تاریخ: ${esc(e.dateText || new Date(e.date).toLocaleDateString())}</div>
+      <button class="btn-danger" onclick="deleteExpense('${esc(e.id)}')">🗑️ ڈیلیٹ</button>
+    `;
+    box.appendChild(div);
+  });
+}
+
+/* HOME & REPORTS */
+function renderHome(){
+  const todaySalesList = sales.filter(s => isToday(s.date));
+  const todayExpList = expenses.filter(e => isToday(e.date));
+
+  const todaySalesSum = todaySalesList.reduce((a, b) => a + Number(b.total || 0), 0);
+  const todayExpSum = todayExpList.reduce((a, b) => a + Number(b.amount || 0), 0);
+  const totalDueSum = customers.reduce((a, c) => a + Number(c.due || 0), 0);
+
+  const todayGrossProfit = todaySalesList.reduce((a, s) => {
+    if(typeof s.profit === "number") return a + s.profit;
+    const prod = products.find(p => p.name === s.name);
+    return a + (Number(s.total || 0) - Number(prod?.buy || 0) * Number(s.qty || 0));
+  }, 0);
+  const todayNetProfit = todayGrossProfit - todayExpSum;
+
+  document.getElementById("hTodaySales").textContent = fmtMoney(todaySalesSum);
+  document.getElementById("hTodayExpenses").textContent = fmtMoney(todayExpSum);
+  document.getElementById("hTotalDue").textContent = fmtMoney(totalDueSum);
+  document.getElementById("hTodayProfit").textContent = fmtMoney(todayNetProfit);
+  document.getElementById("hTotalProducts").textContent = String(products.length);
+  document.getElementById("hTotalCustomers").textContent = String(customers.length);
+
+  /* Low Stock Items */
+  const lowBox = document.getElementById("hLowStock");
+  const lowItems = products.filter(p => Number(p.stock || 0) <= Number(p.alertLimit ?? 5));
+  if(!lowItems.length){
+    lowBox.innerHTML = `<div class="empty-msg">کوئی چیز ختم ہونے کے قریب نہیں ہے۔ تمام اسٹاک نارمل ہے۔</div>`;
+  } else {
+    lowBox.innerHTML = lowItems.map(p => {
+      const u = normalizeUnit(p.unit);
+      return `
+        <div class="list-row">
+          <span><span class="badge badge-low">کم اسٹاک</span> <b>${esc(p.name)}</b> <small>[${esc(u)}]</small></span>
+          <span>باقی: <b>${esc(fmtQty(p.stock || 0, u))}</b></span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  /* Today Sold Items */
+  const soldBox = document.getElementById("hTodaySoldItems");
+  if(!todaySalesList.length){
+    soldBox.innerHTML = `<div class="empty-msg">آج ابھی کوئی چیز فروخت نہیں ہوئی۔</div>`;
+  } else {
+    soldBox.innerHTML = todaySalesList.slice().reverse().map(s => `
+      <div class="list-row">
+        <span><b>${esc(s.name)}</b> (${esc(fmtQty(s.qty, s.unit))}) • <small>${esc(s.payType || "نقد")}</small></span>
+        <span style="color:var(--green-bright);font-weight:700">${fmtMoney(s.total)}</span>
+      </div>
+    `).join("");
+  }
+
+  /* Today Expenses */
+  const expBox = document.getElementById("hTodayExpenseList");
+  if(!todayExpList.length){
+    expBox.innerHTML = `<div class="empty-msg">آج ابھی کوئی خرچہ درج نہیں ہوا۔</div>`;
+  } else {
+    expBox.innerHTML = todayExpList.slice().reverse().map(e => `
+      <div class="list-row">
+        <span><b>${esc(e.name)}</b></span>
+        <span style="color:#ff9ba2;font-weight:700">${fmtMoney(e.amount)}</span>
+      </div>
+    `).join("");
+  }
+}
+
+function renderReport(){
+  const allSales = sales.reduce((a, b) => a + Number(b.total || 0), 0);
+  const allExp = expenses.reduce((a, b) => a + Number(b.amount || 0), 0);
+  const allDue = customers.reduce((a, c) => a + Number(c.due || 0), 0);
+  const stockValue = products.reduce((a, p) => a + Number(p.buy || 0) * Number(p.stock || 0), 0);
+
+  const grossProfit = sales.reduce((a, s) => {
+    if(typeof s.profit === "number") return a + s.profit;
+    const prod = products.find(p => p.name === s.name);
+    return a + (Number(s.total || 0) - Number(prod?.buy || 0) * Number(s.qty || 0));
+  }, 0);
+  const netProfit = grossProfit - allExp;
+
+  document.getElementById("reportBox").innerHTML = `
+    <div class="grid-2">
+      <div class="stat"><small>کل فروخت</small><strong>${fmtMoney(allSales)}</strong></div>
+      <div class="stat warn"><small>کل اخراجات</small><strong>${fmtMoney(allExp)}</strong></div>
+      <div class="stat gold"><small>کل کسٹمر بقایا</small><strong>${fmtMoney(allDue)}</strong></div>
+      <div class="stat"><small>اسٹاک کی خرید مالیت</small><strong>${fmtMoney(stockValue)}</strong></div>
+    </div>
+    <div class="stat gold" style="margin-top:9px">
+      <small>کل تخمینی خالص منافع (اخراجات نکال کر)</small>
+      <strong>${fmtMoney(netProfit)}</strong>
+    </div>
+  `;
+}
+
+/* BACKUP & RESTORE */
+function buildBackupPayload(){
+  return JSON.stringify({
+    app: "KHAN MART MANAGEMENT SYSTEM",
+    creator: "Creator by SaqlainKhan",
+    version: 4,
+    exportedAt: new Date().toISOString(),
+    products,
+    customers,
+    sales,
+    expenses
+  }, null, 2);
+}
+
+function exportBackup(){
+  try{
+    const jsonStr = buildBackupPayload();
+    const blob = new Blob([jsonStr], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `KHAN_MART_BACKUP_${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setBanner("بیک اپ فائل ڈاؤن لوڈ ہو گئی۔");
+  }catch(e){
+    openModal("بیک اپ ٹیکسٹ", `
+      <p style="font-size:13px;color:var(--muted)">اگر براہ راست فائل ڈاؤن لوڈ نہ ہو تو یہ کوڈ کاپی کر کے محفوظ کر لیں:</p>
+      <textarea rows="8" readonly>${esc(buildBackupPayload())}</textarea>
+    `, [{ label: "بند کریں", onClick: close => close() }]);
+  }
+}
+
+function copyBackupText(){
+  const text = buildBackupPayload();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(() => {
+      showAlert("بیک اپ کا مکمل ڈیٹا کلپ بورڈ میں کاپی ہو گیا ہے۔");
+    }).catch(() => {
+      openRestoreTextModal(text);
+    });
+  } else {
+    openRestoreTextModal(text);
+  }
+}
+
+function applyRestoreJson(rawText){
+  const data = JSON.parse(rawText);
+  if(!Array.isArray(data.products) || !Array.isArray(data.customers)){
+    throw new Error("Invalid backup format");
+  }
+  showConfirm("موجودہ ڈیٹا بیک اپ فائل کے ڈیٹا سے تبدیل ہو جائے گا۔ کیا آپ جاری رکھنا چاہتے ہیں؟", () => {
+    products = data.products.map(p => {
+      const u = normalizeUnit(p.unit);
+      return { ...p, unit: u, category: detectCategory(p.category, u) };
+    });
+    customers = data.customers;
+    sales = Array.isArray(data.sales) ? data.sales.map(s => ({ ...s, unit: normalizeUnit(s.unit) })) : [];
+    expenses = Array.isArray(data.expenses) ? data.expenses : [];
+    activeCustomerId = null;
+    saveArr(KEYS.products, products);
+    saveArr(KEYS.customers, customers);
+    saveArr(KEYS.sales, sales);
+    saveArr(KEYS.expenses, expenses);
+    refreshAll();
+    showAlert("ڈیٹا کامیابی سے واپس لوڈ ہو گیا ہے!");
+  }, "ڈیٹا ریسٹور کریں", "btn-gold");
+}
+
+function importBackupFile(){
+  const input = document.getElementById("backupFile");
+  const file = input.files && input.files[0];
+  if(!file) return showAlert("براہ کرم پہلے بیک اپ فائل منتخب کریں۔");
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      applyRestoreJson(String(reader.result || ""));
+      input.value = "";
+    }catch(e){
+      showAlert("یہ بیک اپ فائل درست یا مکمل نہیں ہے۔");
+    }
+  };
+  reader.onerror = () => showAlert("فائل پڑھنے میں مسئلہ آیا۔");
+  reader.readAsText(file);
+}
+
+function openRestoreTextModal(prefill = ""){
+  openModal("بیک اپ ٹیکسٹ سے ریسٹور کریں", `
+    <label>یہاں بیک اپ JSON ٹیکسٹ پیسٹ کریں</label>
+    <textarea id="m_backupJson" rows="7" placeholder='{"products":[...],"customers":[...]}'>${esc(prefill)}</textarea>
+  `, [
+    { label: "منسوخ", cls: "btn-gray", onClick: close => close() },
+    {
+      label: "ریسٹور کریں",
+      onClick: close => {
+        try{
+          const txt = document.getElementById("m_backupJson").value.trim();
+          close();
+          applyRestoreJson(txt);
+        }catch(e){
+          showAlert("درست بیک اپ ٹیکسٹ درج کریں۔");
+        }
+      }
+    }
+  ]);
+}
+
+/* MASTER REFRESH */
+function refreshAll(){
+  renderHome();
+  renderProducts();
+  renderCustomers();
+  if(activeCustomerId) openLedger(activeCustomerId);
+  populateSaleDropdowns();
+  renderSales();
+  renderExpenses();
+  renderReport();
+}
+
+refreshAll();
 </script>
 </body>
-  </html>
-  
+</html>
